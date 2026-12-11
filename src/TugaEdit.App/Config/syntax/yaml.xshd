@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="YAML" extensions=".yml;.yaml" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Property" foreground="#5A9BD5" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet>
+    <Span color="Comment">
+      <Begin>(?&lt;!\S)\#</Begin>
+    </Span>
+    <Span color="Property">
+      <Begin>"(?=(?:[^"\\]|\\.)*"\s*:(\s|$))</Begin>
+      <End>"</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="Property">
+      <Begin>'(?=[^']*'\s*:(\s|$))</Begin>
+      <End>'</End>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Span begin="''" end="" />
+      </RuleSet>
+    </Span>
+    <Rule color="Preprocessor">^%.*</Rule>
+    <Rule color="Punctuation">^(---|\.\.\.)(?=\s|$)</Rule>
+    <Rule color="Property">[^\s\#\'"{}\[\],&amp;*!|&gt;%@`-][^\#]*?(?=\s*:(\s|$))</Rule>
+    <Keywords color="Constant">
+      <Word>true</Word>
+      <Word>false</Word>
+      <Word>yes</Word>
+      <Word>no</Word>
+      <Word>on</Word>
+      <Word>off</Word>
+      <Word>null</Word>
+      <Word>True</Word>
+      <Word>False</Word>
+      <Word>TRUE</Word>
+      <Word>FALSE</Word>
+      <Word>Yes</Word>
+      <Word>No</Word>
+      <Word>Null</Word>
+      <Word>NULL</Word>
+    </Keywords>
+    <Rule color="Constant">~(?=\s*($|\#))</Rule>
+    <Rule color="Variable">[&amp;*][\w-]+</Rule>
+    <Rule color="Type">!!?[\w/:.-]*</Rule>
+    <Rule color="Operator">[|&gt;][-+0-9]*(?=\s*$)</Rule>
+    <Rule color="Number">(?&lt;=[\s:\[,]|^)[-+]?(0x[0-9a-fA-F]+|0o[0-7]+|(\d[\d_]*(\.\d*)?|\.\d+)([eE][+-]?\d+)?)(?=\s*($|[,\]}\#]))</Rule>
+    <Rule color="Punctuation">^\s*-(?=\s|$)|[{}\[\],]</Rule>
+  </RuleSet>
+
+</SyntaxDefinition>

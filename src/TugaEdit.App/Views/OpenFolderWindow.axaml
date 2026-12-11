@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:TugaEdit.App.Localization"
+        x:Class="TugaEdit.App.Views.OpenFolderWindow"
+        Title="{l:T OpenFolder_Title}"
+        Width="500" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="24" Spacing="20">
+    <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Content="{l:T Confirm_Cancel}" Click="OnCancelClick" IsCancel="True" />
+      <Button x:Name="ReplaceButton" Content="{l:T OpenFolder_Replace}" Click="OnReplaceClick" />
+      <Button x:Name="NewProjectButton" Content="{l:T OpenFolder_NewProject}" Click="OnNewProjectClick"
+              Classes="accent" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

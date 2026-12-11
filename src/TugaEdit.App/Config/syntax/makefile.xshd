@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Makefile" extensions=".mk;.mak" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3B7FC4" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Function" foreground="#A0862C" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Property" foreground="#5A9BD5" />
+  <Color name="Tag" foreground="#3B7FC4" />
+  <Color name="Attribute" foreground="#5A9BD5" />
+  <Color name="AttributeValue" foreground="#C27C46" />
+  <Color name="Entity" foreground="#B08D3C" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet>
+    <Span color="Comment">
+      <Begin>\#</Begin>
+    </Span>
+    <!-- $(VAR), ${VAR}, $(call fn,…), automatic variables $@ $< $^ $* $? $% $+ $| -->
+    <Span color="Variable">
+      <Begin>\$[({]</Begin>
+      <End>[)}]</End>
+      <RuleSet>
+        <Keywords color="Function">
+          <Word>subst</Word><Word>patsubst</Word><Word>strip</Word><Word>findstring</Word><Word>filter</Word>
+          <Word>filter-out</Word><Word>sort</Word><Word>word</Word><Word>words</Word><Word>wordlist</Word>
+          <Word>firstword</Word><Word>lastword</Word><Word>dir</Word><Word>notdir</Word><Word>suffix</Word>
+          <Word>basename</Word><Word>addsuffix</Word><Word>addprefix</Word><Word>join</Word><Word>wildcard</Word>
+          <Word>realpath</Word><Word>abspath</Word><Word>if</Word><Word>or</Word><Word>and</Word><Word>foreach</Word>
+          <Word>file</Word><Word>call</Word><Word>value</Word><Word>eval</Word><Word>origin</Word><Word>flavor</Word>
+          <Word>shell</Word><Word>error</Word><Word>warning</Word><Word>info</Word>
+        </Keywords>
+        <Span color="Variable" begin="\$[({]" end="[)}]" />
+      </RuleSet>
+    </Span>
+    <Rule color="Variable">\$[@&lt;^*?%+|$]|\$\w</Rule>
+    <Keywords color="Keyword">
+      <Word>include</Word><Word>-include</Word><Word>sinclude</Word><Word>ifeq</Word><Word>ifneq</Word>
+      <Word>ifdef</Word><Word>ifndef</Word><Word>else</Word><Word>endif</Word><Word>define</Word><Word>endef</Word>
+      <Word>export</Word><Word>unexport</Word><Word>override</Word><Word>private</Word><Word>vpath</Word>
+    </Keywords>
+    <!-- .PHONY, .DEFAULT_GOAL … -->
+    <Rule color="Preprocessor">^\.[A-Z_]+</Rule>
+    <!-- VAR := value, VAR ?= …, VAR += …, VAR = … -->
+    <Rule color="Property">^[ ]*[A-Za-z_][\w.-]*(?=\s*(::?=|\?=|\+=|!=|=))</Rule>
+    <!-- targets: "name other: deps" (not assignments) -->
+    <Rule color="Function">^[^\s:=\#\t][^:=\#]*(?=:(?!=))</Rule>
+    <Rule color="Operator">::?=|\?=|\+=|!=|=|:|\|</Rule>
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+    </Span>
+    <!-- recipe lines: leading @ (silent) / - (ignore errors) -->
+    <Rule color="Preprocessor">(?&lt;=^\t)[@-]+</Rule>
+  </RuleSet>
+</SyntaxDefinition>

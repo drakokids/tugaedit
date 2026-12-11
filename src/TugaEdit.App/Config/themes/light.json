@@ -1,0 +1,39 @@
+{
+  // Tema do editor usado quando a app está em modo claro.
+  // O tamanho da letra do editor está em Definições > Tamanho da letra
+  // (uma linguagem em languages.json pode ter "fontSize" próprio).
+  "editor": {
+    "fontFamily": "Cascadia Code, JetBrains Mono, Consolas, Menlo, DejaVu Sans Mono, monospace",
+    "background": "#FFFFFF",
+    "foreground": "#1F1F1F",
+    "lineNumbers": "#8A8A8A",
+    "currentLine": "#F3F3F3",
+    "selection": "#ADD6FF"
+  },
+  "tokens": {
+    "Comment":        { "foreground": "#008000", "italic": true },
+    "String":         { "foreground": "#A31515" },
+    "Char":           { "foreground": "#A31515" },
+    "Number":         { "foreground": "#098658" },
+    "Keyword":        { "foreground": "#0000FF" },
+    "Type":           { "foreground": "#267F99" },
+    "Function":       { "foreground": "#795E26" },
+    "Preprocessor":   { "foreground": "#AF00DB" },
+    "Operator":       { "foreground": "#1F1F1F" },
+    "Constant":       { "foreground": "#0000FF" },
+    "Variable":       { "foreground": "#001080" },
+    "Tag":            { "foreground": "#800000" },
+    "Attribute":      { "foreground": "#E50000" },
+    "AttributeValue": { "foreground": "#0000FF" },
+    "Entity":         { "foreground": "#EE0000" },
+    "Selector":       { "foreground": "#800000" },
+    "Property":       { "foreground": "#E50000" },
+    "Value":          { "foreground": "#0451A5" },
+    "Heading":        { "foreground": "#800000", "bold": true },
+    "Emphasis":       { "italic": true },
+    "Strong":         { "bold": true },
+    "Code":           { "foreground": "#A31515" },
+    "Link":           { "foreground": "#006AB1", "underline": true },
+    "Punctuation":    { "foreground": "#6E6E6E" }
+  }
+}

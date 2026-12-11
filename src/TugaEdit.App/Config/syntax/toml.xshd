@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="TOML" extensions=".toml;.lock" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3B7FC4" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Function" foreground="#A0862C" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Property" foreground="#5A9BD5" />
+  <Color name="Tag" foreground="#3B7FC4" />
+  <Color name="Attribute" foreground="#5A9BD5" />
+  <Color name="AttributeValue" foreground="#C27C46" />
+  <Color name="Entity" foreground="#B08D3C" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet>
+    <Span color="Comment">
+      <Begin>\#</Begin>
+    </Span>
+    <Rule color="Tag">^\s*\[\[?[^\]]*\]\]?</Rule>
+    <Rule color="Property">^\s*[A-Za-z0-9_."'-]+?(?=\s*=)</Rule>
+    <Rule color="Property">(?&lt;=[{,]\s*)[A-Za-z0-9_-]+(?=\s*=)</Rule>
+    <Span color="String" multiline="true">
+      <Begin>"""</Begin>
+      <End>"""</End>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>'''</Begin>
+      <End>'''</End>
+    </Span>
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+        <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+    </Span>
+    <Keywords color="Constant">
+      <Word>true</Word><Word>false</Word><Word>inf</Word><Word>nan</Word>
+    </Keywords>
+    <Rule color="Number">\d{4}-\d{2}-\d{2}([Tt ]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[-+]\d{2}:\d{2})?)?</Rule>
+    <Rule color="Number">[-+]?\b(0x[0-9a-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*(\.\d[\d_]*)?([eE][-+]?\d+)?)\b</Rule>
+    <Rule color="Operator">=</Rule>
+    <Rule color="Punctuation">[{}\[\],.]</Rule>
+  </RuleSet>
+</SyntaxDefinition>

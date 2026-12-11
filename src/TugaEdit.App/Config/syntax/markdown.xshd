@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Markdown" extensions=".md;.markdown;.mdown;.mkd;.mkdn" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="Keyword" foreground="#3F7FD6" />
+  <Color name="Heading" foreground="#3F7FD6" fontWeight="bold" />
+  <Color name="Emphasis" foreground="#9C6BC8" fontStyle="italic" />
+  <Color name="Strong" foreground="#C25E9E" fontWeight="bold" />
+  <Color name="Code" foreground="#C27C46" />
+  <Color name="Link" foreground="#2B9AA8" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet>
+    <Span color="Code" multiline="true">
+      <Begin>^\s*(```|~~~)</Begin>
+      <End>^\s*(```|~~~)</End>
+    </Span>
+    <Span color="Comment" multiline="true">
+      <Begin>&lt;!--</Begin>
+      <End>--&gt;</End>
+    </Span>
+    <Rule color="Heading">^\s{0,3}\#{1,6}(\s.*)?$</Rule>
+    <Rule color="Punctuation">^\s{0,3}(?&lt;h&gt;[-*_])(\s*\k&lt;h&gt;){2,}\s*$</Rule>
+    <Rule color="Comment">^\s*&gt;.*</Rule>
+    <Rule color="Keyword">^\s*([-*+]|\d+[.)])(?=\s)</Rule>
+    <Rule color="Punctuation">\\[\\`*_{}\[\]()\#+\-.!&gt;]</Rule>
+    <Rule color="Code">(?&lt;b&gt;`+)[^`]+?\k&lt;b&gt;</Rule>
+    <Rule color="Link">!?\[[^\]]*\]\([^)]*\)|!?\[[^\]]*\]\[[^\]]*\]|&lt;(https?|mailto):[^&gt;\s]+&gt;|^\s*\[[^\]]+\]:\s*\S+|\bhttps?://[^\s)&gt;]+</Rule>
+    <Rule color="Strong">(?&lt;s&gt;\*\*|__)(?=\S)(.+?)(?&lt;=\S)\k&lt;s&gt;</Rule>
+    <Rule color="Emphasis">(?&lt;![\w*])\*(?=[^\s*])(.+?)(?&lt;=\S)\*(?!\*)|(?&lt;![\w_])_(?=[^\s_])(.+?)(?&lt;=\S)_(?!\w)</Rule>
+  </RuleSet>
+
+</SyntaxDefinition>

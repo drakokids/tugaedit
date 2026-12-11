@@ -1,0 +1,19 @@
+{
+  // Extensões por categoria. "Text" abre no editor; as restantes abrem na app externa
+  // configurada em Definições > Aplicações externas (ou na app por omissão do sistema).
+  "categories": {
+    "Image":    [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".ico", ".tif", ".tiff", ".heic", ".psd", ".raw"],
+    "Video":    [".mp4", ".mov", ".avi", ".mkv", ".webm", ".wmv", ".flv", ".m4v", ".mpg", ".mpeg"],
+    "Audio":    [".mp3", ".wav", ".ogg", ".flac", ".aac", ".m4a", ".wma", ".opus", ".aiff"],
+    "Model3D":  [".obj", ".fbx", ".stl", ".gltf", ".glb", ".blend", ".3ds", ".dae", ".ply", ".usdz"],
+    "Document": [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp", ".rtf", ".epub"],
+    "Archive":  [".zip", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".rar", ".dmg", ".iso"],
+    "Binary":   [".exe", ".dll", ".so", ".dylib", ".bin", ".class", ".o", ".a", ".db", ".sqlite"]
+  },
+
+  // Extensões de texto sem linguagem própria em languages.json (as de languages.json já contam como texto).
+  "textExtensions": [".txt", ".log", ".csv", ".tsv", ".env", ".gitignore", ".svg"],
+
+  // Ficheiros de texto maiores do que isto não abrem no editor.
+  "maxEditorBytes": 10485760
+}

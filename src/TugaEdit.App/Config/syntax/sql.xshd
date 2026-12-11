@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="SQL" extensions=".sql;.ddl;.dml" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3F7FD6" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Function" foreground="#B8862B" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Property" foreground="#5A9BD5" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet ignoreCase="true">
+    <Span color="Comment">
+      <Begin>--</Begin>
+    </Span>
+    <Span color="Comment" multiline="true">
+      <Begin>/\*</Begin>
+      <End>\*/</End>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Span begin="''" end="" />
+      </RuleSet>
+    </Span>
+    <Span color="Property">
+      <Begin>"</Begin>
+      <End>"</End>
+    </Span>
+    <Span color="Property">
+      <Begin>`</Begin>
+      <End>`</End>
+    </Span>
+    <Span color="Property">
+      <Begin>\[(?=[^\]\s]+\])</Begin>
+      <End>\]</End>
+    </Span>
+    <Keywords color="Keyword">
+      <Word>select</Word>
+      <Word>from</Word>
+      <Word>where</Word>
+      <Word>insert</Word>
+      <Word>into</Word>
+      <Word>values</Word>
+      <Word>update</Word>
+      <Word>set</Word>
+      <Word>delete</Word>
+      <Word>create</Word>
+      <Word>alter</Word>
+      <Word>drop</Word>
+      <Word>table</Word>
+      <Word>view</Word>
+      <Word>index</Word>
+      <Word>trigger</Word>
+      <Word>procedure</Word>
+      <Word>function</Word>
+      <Word>database</Word>
+      <Word>schema</Word>
+      <Word>join</Word>
+      <Word>inner</Word>
+      <Word>left</Word>
+      <Word>right</Word>
+      <Word>full</Word>
+      <Word>outer</Word>
+      <Word>cross</Word>
+      <Word>natural</Word>
+      <Word>on</Word>
+      <Word>as</Word>
+      <Word>and</Word>
+      <Word>or</Word>
+      <Word>not</Word>
+      <Word>in</Word>
+      <Word>is</Word>
+      <Word>like</Word>
+      <Word>ilike</Word>
+      <Word>between</Word>
+      <Word>exists</Word>
+      <Word>distinct</Word>
+      <Word>group</Word>
+      <Word>by</Word>
+      <Word>order</Word>
+      <Word>having</Word>
+      <Word>limit</Word>
+      <Word>offset</Word>
+      <Word>union</Word>
+      <Word>intersect</Word>
+      <Word>except</Word>
+      <Word>all</Word>
+      <Word>any</Word>
+      <Word>some</Word>
+      <Word>case</Word>
+      <Word>when</Word>
+      <Word>then</Word>
+      <Word>else</Word>
+      <Word>end</Word>
+      <Word>begin</Word>
+      <Word>commit</Word>
+      <Word>rollback</Word>
+      <Word>transaction</Word>
+      <Word>savepoint</Word>
+      <Word>primary</Word>
+      <Word>key</Word>
+      <Word>foreign</Word>
+      <Word>references</Word>
+      <Word>unique</Word>
+      <Word>default</Word>
+      <Word>check</Word>
+      <Word>constraint</Word>
+      <Word>if</Word>
+      <Word>declare</Word>
+      <Word>return</Word>
+      <Word>returns</Word>
+      <Word>with</Word>
+      <Word>recursive</Word>
+      <Word>asc</Word>
+      <Word>desc</Word>
+      <Word>top</Word>
+      <Word>fetch</Word>
+      <Word>next</Word>
+      <Word>rows</Word>
+      <Word>only</Word>
+      <Word>grant</Word>
+      <Word>revoke</Word>
+      <Word>use</Word>
+      <Word>replace</Word>
+      <Word>truncate</Word>
+      <Word>cast</Word>
+      <Word>over</Word>
+      <Word>partition</Word>
+      <Word>merge</Word>
+      <Word>using</Word>
+      <Word>matched</Word>
+      <Word>exec</Word>
+      <Word>execute</Word>
+      <Word>go</Word>
+      <Word>while</Word>
+      <Word>loop</Word>
+      <Word>language</Word>
+      <Word>returning</Word>
+      <Word>conflict</Word>
+      <Word>do</Word>
+      <Word>nothing</Word>
+      <Word>temporary</Word>
+      <Word>temp</Word>
+      <Word>add</Word>
+      <Word>column</Word>
+      <Word>rename</Word>
+      <Word>to</Word>
+      <Word>cascade</Word>
+      <Word>restrict</Word>
+      <Word>auto_increment</Word>
+      <Word>identity</Word>
+      <Word>collate</Word>
+      <Word>escape</Word>
+      <Word>window</Word>
+    </Keywords>
+    <Keywords color="Type">
+      <Word>int</Word>
+      <Word>integer</Word>
+      <Word>bigint</Word>
+      <Word>smallint</Word>
+      <Word>tinyint</Word>
+      <Word>mediumint</Word>
+      <Word>decimal</Word>
+      <Word>numeric</Word>
+      <Word>float</Word>
+      <Word>real</Word>
+      <Word>double</Word>
+      <Word>precision</Word>
+      <Word>char</Word>
+      <Word>varchar</Word>
+      <Word>nvarchar</Word>
+      <Word>nchar</Word>
+      <Word>text</Word>
+      <Word>ntext</Word>
+      <Word>date</Word>
+      <Word>time</Word>
+      <Word>timestamp</Word>
+      <Word>timestamptz</Word>
+      <Word>datetime</Word>
+      <Word>datetime2</Word>
+      <Word>boolean</Word>
+      <Word>bool</Word>
+      <Word>blob</Word>
+      <Word>clob</Word>
+      <Word>uuid</Word>
+      <Word>json</Word>
+      <Word>jsonb</Word>
+      <Word>serial</Word>
+      <Word>bigserial</Word>
+      <Word>bytea</Word>
+      <Word>interval</Word>
+      <Word>money</Word>
+      <Word>bit</Word>
+      <Word>binary</Word>
+      <Word>varbinary</Word>
+      <Word>xml</Word>
+      <Word>enum</Word>
+    </Keywords>
+    <Keywords color="Constant">
+      <Word>null</Word>
+      <Word>true</Word>
+      <Word>false</Word>
+    </Keywords>
+    <Rule color="Variable">@@?\w+|(?&lt;!:):[A-Za-z_]\w*|\$\d+|\?</Rule>
+    <Rule color="Function">\b[A-Za-z_]\w*(?=\s*\()</Rule>
+    <Rule color="Number">\b0x[0-9a-f]+\b|(\b\d+(\.\d*)?|\B\.\d+)(e[+-]?\d+)?\b</Rule>
+    <Rule color="Operator">[-+*/%=&lt;&gt;!|^~]+|::</Rule>
+    <Rule color="Punctuation">[()\[\];,.]</Rule>
+  </RuleSet>
+
+</SyntaxDefinition>

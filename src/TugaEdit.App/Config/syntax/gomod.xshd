@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Go module" extensions=".mod;.sum;.work" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3B7FC4" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Function" foreground="#A0862C" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Property" foreground="#5A9BD5" />
+  <Color name="Tag" foreground="#3B7FC4" />
+  <Color name="Attribute" foreground="#5A9BD5" />
+  <Color name="AttributeValue" foreground="#C27C46" />
+  <Color name="Entity" foreground="#B08D3C" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <!-- go.mod, go.work and go.sum -->
+  <RuleSet>
+    <Span color="Comment">
+      <Begin>//</Begin>
+    </Span>
+    <Keywords color="Keyword">
+      <Word>module</Word><Word>go</Word><Word>toolchain</Word><Word>require</Word><Word>replace</Word>
+      <Word>exclude</Word><Word>retract</Word><Word>godebug</Word><Word>tool</Word><Word>use</Word>
+    </Keywords>
+    <Rule color="Operator">=&gt;</Rule>
+    <!-- go.sum hashes: h1:base64= -->
+    <Rule color="String">\bh1:[A-Za-z0-9+/]+=*</Rule>
+    <!-- versions: v1.2.3, v0.0.0-2024…-abcdef, /go.mod suffix, +incompatible -->
+    <Rule color="Number">\bv\d+(\.\d+){0,2}([-+.][\w.-]*)?(/go\.mod)?</Rule>
+    <Rule color="Number">(?&lt;=\bgo\s+)\d+(\.\d+){1,2}\b|(?&lt;=\btoolchain\s+)go[\d.]+\b</Rule>
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+    </Span>
+    <Span color="String">
+      <Begin>`</Begin>
+      <End>`</End>
+    </Span>
+    <Rule color="Type">\b[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(/[\w.~-]+)*</Rule>
+    <Rule color="Punctuation">[()]</Rule>
+  </RuleSet>
+</SyntaxDefinition>

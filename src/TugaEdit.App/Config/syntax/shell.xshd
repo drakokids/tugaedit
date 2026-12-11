@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Shell" extensions=".sh;.bash;.zsh;.ksh;.command;.bashrc;.zshrc;.bash_profile;.profile" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3F7FD6" />
+  <Color name="Function" foreground="#B8862B" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet>
+    <Span color="Comment">
+      <Begin>(?&lt;![^\s;|&amp;(])\#</Begin>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+    <Rule color="Variable">\$\{[^}]*\}|\$(\w+|[@*\#?$!0-9-])|\$\([^)]*\)</Rule>
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>\$'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>'</Begin>
+      <End>'</End>
+    </Span>
+    <Span color="String">
+      <Begin>`</Begin>
+      <End>`</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Keywords color="Keyword">
+      <Word>if</Word>
+      <Word>then</Word>
+      <Word>else</Word>
+      <Word>elif</Word>
+      <Word>fi</Word>
+      <Word>for</Word>
+      <Word>while</Word>
+      <Word>until</Word>
+      <Word>do</Word>
+      <Word>done</Word>
+      <Word>case</Word>
+      <Word>esac</Word>
+      <Word>in</Word>
+      <Word>function</Word>
+      <Word>select</Word>
+      <Word>time</Word>
+      <Word>coproc</Word>
+      <Word>return</Word>
+      <Word>break</Word>
+      <Word>continue</Word>
+      <Word>local</Word>
+      <Word>declare</Word>
+      <Word>typeset</Word>
+      <Word>export</Word>
+      <Word>readonly</Word>
+      <Word>unset</Word>
+      <Word>shift</Word>
+      <Word>exit</Word>
+      <Word>trap</Word>
+      <Word>eval</Word>
+      <Word>exec</Word>
+      <Word>source</Word>
+      <Word>alias</Word>
+      <Word>unalias</Word>
+      <Word>let</Word>
+      <Word>set</Word>
+    </Keywords>
+    <Keywords color="Function">
+      <Word>echo</Word>
+      <Word>printf</Word>
+      <Word>read</Word>
+      <Word>cd</Word>
+      <Word>pwd</Word>
+      <Word>pushd</Word>
+      <Word>popd</Word>
+      <Word>dirs</Word>
+      <Word>test</Word>
+      <Word>type</Word>
+      <Word>which</Word>
+      <Word>command</Word>
+      <Word>builtin</Word>
+      <Word>hash</Word>
+      <Word>getopts</Word>
+      <Word>wait</Word>
+      <Word>kill</Word>
+      <Word>jobs</Word>
+      <Word>fg</Word>
+      <Word>bg</Word>
+      <Word>umask</Word>
+      <Word>ulimit</Word>
+      <Word>shopt</Word>
+      <Word>history</Word>
+      <Word>mapfile</Word>
+      <Word>readarray</Word>
+      <Word>caller</Word>
+      <Word>compgen</Word>
+      <Word>complete</Word>
+      <Word>enable</Word>
+      <Word>help</Word>
+      <Word>logout</Word>
+      <Word>times</Word>
+      <Word>disown</Word>
+      <Word>suspend</Word>
+      <Word>print</Word>
+      <Word>autoload</Word>
+      <Word>setopt</Word>
+      <Word>unsetopt</Word>
+      <Word>zstyle</Word>
+      <Word>bindkey</Word>
+      <Word>emulate</Word>
+    </Keywords>
+    <Keywords color="Constant">
+      <Word>true</Word>
+      <Word>false</Word>
+    </Keywords>
+    <Rule color="Function">\b[\w-]+(?=\s*\(\s*\))</Rule>
+    <Rule color="Variable">\b[A-Za-z_]\w*(?=\+?=)</Rule>
+    <Rule color="Variable">\$\{[^}]*\}|\$(\w+|[@*\#?$!0-9-])</Rule>
+    <Rule color="Number">\b\d+\b</Rule>
+    <Rule color="Operator">&amp;&amp;|\|\||\[\[|\]\]|[|&amp;;&lt;&gt;!=]+</Rule>
+    <Rule color="Punctuation">[{}()\[\]]</Rule>
+  </RuleSet>
+
+</SyntaxDefinition>

@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.ConsolePanel"
+             x:DataType="vm:ConsoleViewModel">
+  <DockPanel>
+    <!-- Header: title, session tabs, actions -->
+    <Border DockPanel.Dock="Top" Padding="8,0"
+            BorderThickness="0,1,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Text="{l:T Console_Title}" FontSize="{DynamicResource UiFontSizeTiny}" FontWeight="SemiBold" Opacity="0.7"
+                   VerticalAlignment="Center" Margin="2,0,12,0" />
+
+        <TabStrip Grid.Column="1" ItemsSource="{Binding Sessions}" SelectedItem="{Binding ActiveSession}">
+          <TabStrip.ItemTemplate>
+            <DataTemplate x:DataType="vm:ConsoleSessionViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding ShellTitle}">
+                <TextBlock Text="{Binding Title}" FontSize="{DynamicResource UiFontSizeSmall}" VerticalAlignment="Center"
+                           Classes.exited="{Binding HasExited}" />
+                <Button Content="✕" Padding="4,0" FontSize="{DynamicResource UiFontSizeTiny}" Background="Transparent" VerticalAlignment="Center"
+                        Command="{Binding $parent[UserControl].((vm:ConsoleViewModel)DataContext).CloseSessionCommand}"
+                        CommandParameter="{Binding}" />
+              </StackPanel>
+            </DataTemplate>
+          </TabStrip.ItemTemplate>
+        </TabStrip>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Content="+" Padding="8,0" Background="Transparent" ToolTip.Tip="{l:T Console_New}"
+                  Command="{Binding NewSessionCommand}" />
+          <Button Content="⌫" Padding="8,0" Background="Transparent" ToolTip.Tip="{l:T Console_Clear}"
+                  Command="{Binding ClearCommand}" />
+          <Button Content="✕" Padding="8,0" FontSize="{DynamicResource UiFontSizeTiny}" Background="Transparent" ToolTip.Tip="{l:T Console_Hide}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HideConsoleCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- One TerminalControl per session lives here; only the active one is visible. -->
+    <Panel x:Name="TerminalHost" />
+  </DockPanel>
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.exited">
+      <Setter Property="Opacity" Value="0.5" />
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

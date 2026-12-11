@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:v="using:TugaEdit.App.Views"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.DocumentView"
+             x:DataType="vm:DocumentTabViewModel">
+  <Grid RowDefinitions="Auto,*">
+    <!-- Top bar: type, size, pages, zoom, open in external app -->
+    <Border Padding="12,6" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="{Binding KindText}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding SizeText}" Opacity="0.7" />
+          <TextBlock Text="{Binding PagesText}" Opacity="0.7" IsVisible="{Binding IsPdf}" />
+          <TextBlock Text="{l:T Preview_Badge}" FontStyle="Italic" Opacity="0.6" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,12,0"
+                    VerticalAlignment="Center" IsVisible="{Binding IsPdf}">
+          <Button Content="−" Padding="10,2" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{l:T Document_ZoomOut}" />
+          <Button Content="{Binding ZoomText}" Padding="8,2" MinWidth="58" HorizontalContentAlignment="Center"
+                  Command="{Binding ZoomResetCommand}" ToolTip.Tip="{l:T Document_ZoomReset}" />
+          <Button Content="+" Padding="10,2" Command="{Binding ZoomInCommand}" ToolTip.Tip="{l:T Document_ZoomIn}" />
+        </StackPanel>
+        <Button Grid.Column="2" Content="{l:T Media_OpenExternal}" Classes="accent"
+                Command="{Binding OpenExternalCommand}" />
+      </Grid>
+    </Border>
+
+    <!-- PDF: pages rendered on demand -->
+    <ScrollViewer x:Name="PdfScroller" Grid.Row="1" IsVisible="{Binding IsPdf}"
+                  HorizontalScrollBarVisibility="Auto"
+                  Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+      <ItemsControl ItemsSource="{Binding Pages}" Margin="16,16,16,4">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PdfPageViewModel">
+            <v:PdfPageView Width="{Binding DisplayWidth}" Height="{Binding DisplayHeight}">
+              <Image Source="{Binding Image}" Stretch="Fill" />
+            </v:PdfPageView>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <!-- Word / Excel / RTF: converted to HTML -->
+    <Panel x:Name="WebHost" Grid.Row="1" IsVisible="{Binding IsHtml}" />
+
+    <StackPanel Grid.Row="1" IsVisible="{Binding HasError}" Spacing="8" Margin="24"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+      <TextBlock Text="{Binding Title}" FontSize="{DynamicResource UiFontSizeLarge}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+      <TextBlock Text="{Binding ErrorText}" Opacity="0.7" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="520" />
+    </StackPanel>
+  </Grid>
+</UserControl>

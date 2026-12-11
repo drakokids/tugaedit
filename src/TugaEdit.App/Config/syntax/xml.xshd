@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="XML" extensions=".xml;.xsd;.xsl;.xslt;.xaml;.axaml;.csproj;.vbproj;.fsproj;.props;.targets;.config;.svg;.plist;.resx;.nuspec;.manifest;.wsdl;.rss;.atom" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Tag" foreground="#3F7FD6" />
+  <Color name="Attribute" foreground="#9C6BC8" />
+  <Color name="AttributeValue" foreground="#C27C46" />
+  <Color name="Entity" foreground="#3A9C8C" />
+
+  <RuleSet>
+    <Span color="Preprocessor" multiline="true">
+      <Begin>&lt;\?</Begin>
+      <End>\?&gt;</End>
+    </Span>
+    <Span color="Comment" multiline="true">
+      <Begin>&lt;!--</Begin>
+      <End>--&gt;</End>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>&lt;!\[CDATA\[</Begin>
+      <End>\]\]&gt;</End>
+    </Span>
+    <Span color="Preprocessor" multiline="true">
+      <Begin>&lt;!</Begin>
+      <End>&gt;</End>
+    </Span>
+    <Span multiline="true" ruleSet="XmlTag">
+      <Begin color="Tag">&lt;/?[A-Za-z_][\w:.-]*</Begin>
+      <End color="Tag">/?&gt;</End>
+    </Span>
+    <Rule color="Entity">&amp;(\#\d+|\#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);</Rule>
+  </RuleSet>
+
+  <RuleSet name="XmlTag">
+    <Span color="AttributeValue" multiline="true">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+    <Rule color="Entity">&amp;(\#\d+|\#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);</Rule>
+      </RuleSet>
+    </Span>
+    <Span color="AttributeValue" multiline="true">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Rule color="Entity">&amp;(\#\d+|\#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);</Rule>
+      </RuleSet>
+    </Span>
+    <Rule color="AttributeValue">(?&lt;==\s*)[^\s"\'&gt;=`]+</Rule>
+    <Rule color="Attribute">[^\s"\'&gt;/=]+</Rule>
+    <Rule color="Operator">=</Rule>
+  </RuleSet>
+
+</SyntaxDefinition>

@@ -1,0 +1,301 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:TugaEdit.App.ViewModels"
+        xmlns:v="using:TugaEdit.App.Views"
+        xmlns:models="using:TugaEdit.Core.Models"
+        xmlns:l="using:TugaEdit.App.Localization"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
+        x:Class="TugaEdit.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{l:T App_Title}"
+        Width="1280" Height="800" MinWidth="720" MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+
+  <!-- Tab content: chosen by view-model type. -->
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:EditorTabViewModel">
+      <v:EditorView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:MediaTabViewModel">
+      <v:MediaView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DocumentTabViewModel">
+      <v:DocumentView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Window.Resources>
+    <StreamGeometry x:Key="FolderIcon">M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z</StreamGeometry>
+    <StreamGeometry x:Key="FileIcon">M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M13,9V3.5L18.5,9H13Z</StreamGeometry>
+    <StreamGeometry x:Key="ArchiveIcon">M14,17H12V15H10V13H12V15H14M14,9H12V11H14V13H12V11H10V9H12V7H10V5H12V7H14M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z</StreamGeometry>
+    <StreamGeometry x:Key="ProjectsIcon">M12,16L19.36,10.27L21,9L12,2L3,9L4.63,10.27M12,18.54L4.62,12.81L3,14.07L12,21.07L21,14.07L19.37,12.8L12,18.54Z</StreamGeometry>
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="TextBlock.preview">
+      <Setter Property="FontStyle" Value="Italic" />
+    </Style>
+    <Style Selector="TextBlock.sectionTitle">
+      <Setter Property="Margin" Value="10,8,10,4" />
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeTiny}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Opacity" Value="0.7" />
+    </Style>
+    <!-- Project switcher flyout -->
+    <Style Selector="Button.flat">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="8,5" />
+    </Style>
+    <Style Selector="Border.project.active">
+      <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListAccentLowBrush}" />
+    </Style>
+    <Style Selector="Border.project">
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="MenuItem#RecentMenu > MenuItem" x:DataType="models:RecentFile">
+      <Setter Property="Header" Value="{Binding Name}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding Path}" />
+    </Style>
+    <Style Selector="TreeViewItem" x:DataType="vm:FileNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <!-- Top bar: project switcher (top left) + menu -->
+    <DockPanel DockPanel.Dock="Top">
+    <Button x:Name="ProjectsButton" DockPanel.Dock="Left" Classes="flat" Margin="4,2" Padding="8,4"
+            HorizontalAlignment="Left" ToolTip.Tip="{l:T Projects_Tooltip}">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <PathIcon Data="{StaticResource ProjectsIcon}" Width="14" Height="14" />
+        <TextBlock Text="{Binding ActiveProject.Name}" FontWeight="SemiBold" VerticalAlignment="Center"
+                   MaxWidth="180" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="▾" Opacity="0.6" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeTiny}" />
+      </StackPanel>
+      <Button.Flyout>
+        <Flyout Placement="BottomEdgeAlignedLeft">
+          <StackPanel x:Name="ProjectsFlyoutContent" Width="320" Spacing="2">
+            <TextBlock Classes="sectionTitle" Margin="8,4" Text="{l:T Projects_Open}" />
+            <ItemsControl x:Name="ProjectsList" ItemsSource="{Binding Projects}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProjectViewModel">
+                  <Border Classes="project" Classes.active="{Binding IsActive}">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Button Classes="flat go" ToolTip.Tip="{Binding RootFolder}"
+                              Command="{Binding #ProjectsButton.((vm:MainWindowViewModel)DataContext).SwitchProjectCommand}"
+                              CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <PathIcon Data="{StaticResource FolderIcon}" Width="14" Height="14" />
+                          <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding RootFolder}" Opacity="0.6" FontSize="{DynamicResource UiFontSizeTiny}"
+                                       TextTrimming="CharacterEllipsis" MaxWidth="230" IsVisible="{Binding RootFolder, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Button>
+                      <Button Grid.Column="1" Content="✕" Padding="6,0" Margin="2,0" Background="Transparent"
+                              FontSize="{DynamicResource UiFontSizeTiny}" VerticalAlignment="Center"
+                              ToolTip.Tip="{l:T Projects_Close}"
+                              Command="{Binding #ProjectsButton.((vm:MainWindowViewModel)DataContext).CloseProjectCommand}"
+                              CommandParameter="{Binding}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Separator Margin="0,4" />
+            <Button Classes="flat go" Command="{Binding OpenFolderCommand}">
+              <TextBlock Text="{l:T Menu_OpenFolder, Plain=True}" />
+            </Button>
+            <TextBlock Classes="sectionTitle" Margin="8,6,8,2" Text="{l:T Projects_RecentFolders}"
+                       IsVisible="{Binding !!RecentFolders.Count}" />
+            <ItemsControl ItemsSource="{Binding RecentFolders}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:RecentFile">
+                  <Button Classes="flat go" ToolTip.Tip="{Binding Path}"
+                          Command="{Binding #ProjectsButton.((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource FolderIcon}" Width="12" Height="12" Opacity="0.6" />
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Text="{Binding Directory}" Opacity="0.5" FontSize="{DynamicResource UiFontSizeTiny}"
+                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
+
+    <Menu>
+      <MenuItem Header="{l:T Menu_File}">
+        <MenuItem x:Name="NewMenuItem" Header="{l:T Menu_New}" Command="{Binding NewFileCommand}" />
+        <MenuItem x:Name="OpenMenuItem" Header="{l:T Menu_OpenFile}" Command="{Binding OpenFileCommand}" />
+        <MenuItem Header="{l:T Menu_OpenFolder}" Command="{Binding OpenFolderCommand}" />
+        <MenuItem x:Name="RecentMenu" Header="{l:T Menu_Recent}" ItemsSource="{Binding RecentFiles}"
+                  IsEnabled="{Binding HasRecentFiles}" />
+        <MenuItem Header="{l:T Projects_Close}" Command="{Binding CloseProjectCommand}" CommandParameter="{x:Null}" />
+        <Separator />
+        <MenuItem x:Name="SaveMenuItem" Header="{l:T Menu_Save}" Command="{Binding SaveCommand}" />
+        <MenuItem x:Name="SaveAsMenuItem" Header="{l:T Menu_SaveAs}" Command="{Binding SaveAsCommand}" />
+        <Separator />
+        <MenuItem x:Name="CloseMenuItem" Header="{l:T Menu_CloseTab}"
+                  Command="{Binding CloseTabCommand}" CommandParameter="{x:Null}" />
+        <Separator />
+        <MenuItem x:Name="SettingsMenuItem" Header="{l:T Menu_Settings}" Command="{Binding OpenSettingsCommand}" />
+        <Separator />
+        <MenuItem Header="{l:T Menu_Exit}" Click="OnExitClick" />
+      </MenuItem>
+
+      <MenuItem Header="{l:T Menu_View}">
+        <MenuItem Header="{l:T Menu_ThemeLight}" ToggleType="Radio" GroupName="theme"
+                  IsChecked="{Binding IsThemeLight, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="light" />
+        <MenuItem Header="{l:T Menu_ThemeDark}" ToggleType="Radio" GroupName="theme"
+                  IsChecked="{Binding IsThemeDark, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="dark" />
+        <MenuItem Header="{l:T Menu_ThemeSystem}" ToggleType="Radio" GroupName="theme"
+                  IsChecked="{Binding IsThemeSystem, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="system" />
+        <Separator />
+        <MenuItem x:Name="WebPreviewMenuItem" Header="{l:T Menu_WebPreview}" ToggleType="CheckBox"
+                  IsChecked="{Binding ShowWebPreview, Mode=OneWay}" Command="{Binding ToggleWebPreviewCommand}" />
+        <MenuItem x:Name="ConsoleMenuItem" Header="{l:T Menu_Console}" ToggleType="CheckBox"
+                  IsChecked="{Binding ShowConsole, Mode=OneWay}" Command="{Binding ToggleConsoleCommand}" />
+        <MenuItem x:Name="NewConsoleMenuItem" Header="{l:T Console_New}" Command="{Binding NewConsoleCommand}" />
+      </MenuItem>
+
+      <MenuItem Header="{l:T Menu_Interface}">
+        <MenuItem x:Name="TugaModeMenuItem" Header="{l:T Menu_TugaMode}" ToggleType="CheckBox"
+                  IsChecked="{Binding TugaMode, Mode=OneWay}" Command="{Binding ToggleTugaModeCommand}" />
+        <MenuItem Header="{l:T Menu_Language}">
+          <MenuItem Header="PT — Português" ToggleType="Radio" GroupName="lang"
+                    IsChecked="{Binding IsLangPt, Mode=OneWay}" Command="{Binding SetLanguageCommand}" CommandParameter="pt" />
+          <MenuItem Header="EN — English" ToggleType="Radio" GroupName="lang"
+                    IsChecked="{Binding IsLangEn, Mode=OneWay}" Command="{Binding SetLanguageCommand}" CommandParameter="en" />
+          <MenuItem Header="ES — Español" ToggleType="Radio" GroupName="lang"
+                    IsChecked="{Binding IsLangEs, Mode=OneWay}" Command="{Binding SetLanguageCommand}" CommandParameter="es" />
+          <MenuItem Header="IT — Italiano" ToggleType="Radio" GroupName="lang"
+                    IsChecked="{Binding IsLangIt, Mode=OneWay}" Command="{Binding SetLanguageCommand}" CommandParameter="it" />
+          <MenuItem Header="DE — Deutsch" ToggleType="Radio" GroupName="lang"
+                    IsChecked="{Binding IsLangDe, Mode=OneWay}" Command="{Binding SetLanguageCommand}" CommandParameter="de" />
+          <MenuItem Header="FR — Français" ToggleType="Radio" GroupName="lang"
+                    IsChecked="{Binding IsLangFr, Mode=OneWay}" Command="{Binding SetLanguageCommand}" CommandParameter="fr" />
+        </MenuItem>
+      </MenuItem>
+
+      <MenuItem Header="{l:T Menu_Help}">
+        <MenuItem Header="{l:T Menu_About}" Command="{Binding ShowAboutCommand}" />
+      </MenuItem>
+    </Menu>
+    </DockPanel>
+
+    <!-- Status bar -->
+    <Border DockPanel.Dock="Bottom" Padding="8,3"
+            Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding StatusText}" FontSize="{DynamicResource UiFontSizeSmall}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Text="{Binding ActiveLanguageName}" FontSize="{DynamicResource UiFontSizeSmall}" Margin="16,0,0,0" />
+      </Grid>
+    </Border>
+
+    <Grid x:Name="RootGrid" RowDefinitions="*,4,260">
+    <Grid x:Name="MainGrid" ColumnDefinitions="260,4,*,4,420">
+      <!-- Side bar: explorer + recent files -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Classes="sectionTitle" Text="{l:T Explorer_Title}" />
+        <TreeView Grid.Row="1" ItemsSource="{Binding ExplorerRoots}"
+                  SelectedItem="{Binding SelectedNode}"
+                  DoubleTapped="OnExplorerDoubleTapped">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate x:DataType="vm:FileNodeViewModel" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <PathIcon Data="{StaticResource ArchiveIcon}" Width="12" Height="12" Opacity="0.8"
+                          IsVisible="{Binding IsArchive}" />
+                <TextBlock Text="{Binding Name}" />
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+        <TextBlock Grid.Row="1" Text="{l:T Explorer_Empty}" Margin="12" Opacity="0.6" TextWrapping="Wrap"
+                   IsVisible="{Binding !ExplorerRoots.Count}" />
+
+        <TextBlock Grid.Row="2" Classes="sectionTitle" Text="{l:T Recent_Title}" />
+        <ListBox x:Name="RecentList" Grid.Row="3" MaxHeight="220" ItemsSource="{Binding RecentFiles}"
+                 DoubleTapped="OnRecentDoubleTapped">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:RecentFile">
+              <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Path}">
+                <Panel Width="12" Height="12" VerticalAlignment="Center">
+                  <PathIcon Data="{StaticResource FolderIcon}" Width="12" Height="12" IsVisible="{Binding IsFolder}" />
+                  <PathIcon Data="{StaticResource FileIcon}" Width="12" Height="12" Opacity="0.7" IsVisible="{Binding !IsFolder}" />
+                </Panel>
+                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource UiFontSizeSmall}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Directory}" FontSize="{DynamicResource UiFontSizeTiny}" Opacity="0.5"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+      <!-- Editor area -->
+      <Grid Grid.Column="2">
+        <TextBlock Text="{l:T Editor_EmptyHint}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.5"
+                   IsVisible="{Binding !Tabs.Count}" />
+
+        <TabControl ItemsSource="{Binding Tabs}"
+                    SelectedItem="{Binding ActiveTab}"
+                    IsVisible="{Binding !!Tabs.Count}"
+                    Padding="0">
+          <TabControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TabViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding ToolTip}"
+                          DoubleTapped="OnTabHeaderDoubleTapped">
+                <TextBlock Text="{Binding Header}" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeSmall}"
+                           Classes.preview="{Binding IsPreview}" />
+                <Button Content="✕" Padding="4,0" FontSize="{DynamicResource UiFontSizeTiny}" Background="Transparent"
+                        VerticalAlignment="Center"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
+                        CommandParameter="{Binding}" />
+              </StackPanel>
+            </DataTemplate>
+          </TabControl.ItemTemplate>
+        </TabControl>
+      </Grid>
+
+      <GridSplitter x:Name="PreviewSplitter" Grid.Column="3" ResizeDirection="Columns" />
+
+      <!-- Web / Markdown preview panel -->
+      <DockPanel x:Name="PreviewPanel" Grid.Column="4">
+        <Border DockPanel.Dock="Top" Padding="10,4"
+                BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{l:T WebPreview_Title}" FontSize="{DynamicResource UiFontSizeTiny}" FontWeight="SemiBold" Opacity="0.7"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="✕" Padding="6,0" FontSize="{DynamicResource UiFontSizeTiny}" Background="Transparent"
+                    ToolTip.Tip="{l:T WebPreview_Hide}" Command="{Binding HideWebPreviewCommand}" />
+          </Grid>
+        </Border>
+        <Panel>
+          <NativeWebView x:Name="WebView" IsVisible="{Binding HasWebPreview}" />
+          <TextBlock Text="{l:T WebPreview_Unsupported}" Margin="16" Opacity="0.6" TextWrapping="Wrap"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                     IsVisible="{Binding !HasWebPreview}" />
+        </Panel>
+      </DockPanel>
+    </Grid>
+
+    <!-- Bottom console (multiple shell tabs) -->
+    <GridSplitter x:Name="ConsoleSplitter" Grid.Row="1" ResizeDirection="Rows" />
+    <v:ConsolePanel x:Name="ConsoleView" Grid.Row="2" DataContext="{Binding Console}" />
+    </Grid>
+  </DockPanel>
+</Window>

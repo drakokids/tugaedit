@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="JavaScript" extensions=".js;.mjs;.cjs;.jsx;.ts;.tsx;.mts;.cts" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3F7FD6" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Function" foreground="#B8862B" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet>
+    <Import ruleSet="JsRules" />
+  </RuleSet>
+
+  <RuleSet name="JsRules">
+    <Span color="Comment">
+      <Begin>//</Begin>
+    </Span>
+    <Span color="Comment" multiline="true">
+      <Begin>/\*</Begin>
+      <End>\*/</End>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>`</Begin>
+      <End>`</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+    <Span ruleSet="JsRules">
+      <Begin color="Punctuation">\$\{</Begin>
+      <End color="Punctuation">\}</End>
+    </Span>
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Rule color="String">(?&lt;=(^|[=(,:;!&amp;|?{}\[]|\breturn)\s*)/(?![/*])(\\.|\[(\\.|[^\]\\])*\]|[^/\\\[])+/[dgimsuyv]*</Rule>
+    <Rule color="Preprocessor">@[A-Za-z_][\w.]*</Rule>
+    <Keywords color="Keyword">
+      <Word>break</Word>
+      <Word>case</Word>
+      <Word>catch</Word>
+      <Word>class</Word>
+      <Word>const</Word>
+      <Word>continue</Word>
+      <Word>debugger</Word>
+      <Word>default</Word>
+      <Word>delete</Word>
+      <Word>do</Word>
+      <Word>else</Word>
+      <Word>export</Word>
+      <Word>extends</Word>
+      <Word>finally</Word>
+      <Word>for</Word>
+      <Word>function</Word>
+      <Word>if</Word>
+      <Word>import</Word>
+      <Word>in</Word>
+      <Word>instanceof</Word>
+      <Word>let</Word>
+      <Word>new</Word>
+      <Word>of</Word>
+      <Word>return</Word>
+      <Word>static</Word>
+      <Word>super</Word>
+      <Word>switch</Word>
+      <Word>this</Word>
+      <Word>throw</Word>
+      <Word>try</Word>
+      <Word>typeof</Word>
+      <Word>var</Word>
+      <Word>void</Word>
+      <Word>while</Word>
+      <Word>with</Word>
+      <Word>yield</Word>
+      <Word>async</Word>
+      <Word>await</Word>
+      <Word>get</Word>
+      <Word>set</Word>
+      <Word>from</Word>
+      <Word>as</Word>
+      <Word>interface</Word>
+      <Word>type</Word>
+      <Word>enum</Word>
+      <Word>implements</Word>
+      <Word>readonly</Word>
+      <Word>declare</Word>
+      <Word>namespace</Word>
+      <Word>keyof</Word>
+      <Word>abstract</Word>
+      <Word>private</Word>
+      <Word>protected</Word>
+      <Word>public</Word>
+      <Word>module</Word>
+      <Word>satisfies</Word>
+      <Word>infer</Word>
+      <Word>is</Word>
+      <Word>override</Word>
+      <Word>accessor</Word>
+      <Word>unique</Word>
+      <Word>asserts</Word>
+    </Keywords>
+    <Keywords color="Type">
+      <Word>string</Word>
+      <Word>number</Word>
+      <Word>boolean</Word>
+      <Word>any</Word>
+      <Word>unknown</Word>
+      <Word>never</Word>
+      <Word>object</Word>
+      <Word>symbol</Word>
+      <Word>bigint</Word>
+    </Keywords>
+    <Keywords color="Constant">
+      <Word>true</Word>
+      <Word>false</Word>
+      <Word>null</Word>
+      <Word>undefined</Word>
+      <Word>NaN</Word>
+      <Word>Infinity</Word>
+    </Keywords>
+    <Rule color="Function">\b[A-Za-z_$][\w$]*(?=\s*\()</Rule>
+    <Rule color="Number">\b0[xX][0-9a-fA-F_]+\w*|\b0[bBoO][0-7_]+\w*|(\b\d[\d_]*(\.(?!\.)[\d_]*)?|\B\.\d[\d_]*)([eE][+-]?\d+)?\w*</Rule>
+    <Rule color="Operator">[-+*/%=&lt;&gt;!&amp;|^~?:]+</Rule>
+    <Rule color="Punctuation">[{}()\[\];,.]</Rule>
+  </RuleSet>
+
+</SyntaxDefinition>

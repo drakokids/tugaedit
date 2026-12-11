@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="CSS" extensions=".css;.scss;.less" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3F7FD6" />
+  <Color name="Function" foreground="#B8862B" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Selector" foreground="#B8862B" />
+  <Color name="Property" foreground="#5A9BD5" />
+  <Color name="Value" foreground="#C27C46" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet>
+    <Import ruleSet="CssRules" />
+  </RuleSet>
+
+  <RuleSet name="CssRules">
+    <Span color="Comment" multiline="true">
+      <Begin>/\*</Begin>
+      <End>\*/</End>
+    </Span>
+    <Span color="Comment">
+      <Begin>(?&lt;![:\w/])//</Begin>
+    </Span>
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span multiline="true" ruleSet="CssBlock">
+      <Begin color="Punctuation">\{</Begin>
+      <End color="Punctuation">\}</End>
+    </Span>
+    <Span color="String">
+      <Begin>url\((?![\s]*[&quot;\'])</Begin>
+      <End>\)</End>
+    </Span>
+    <Rule color="Keyword">@(media|supports|import|charset|namespace|font-face|keyframes|-webkit-keyframes|page|layer|container|property|include|extend|mixin|use|forward|if|else|each|for|while|function|return|content|at-root|debug|warn|error)\b</Rule>
+    <Rule color="Variable">\$[\w-]+|--[\w-]+|@[\w-]+</Rule>
+    <Rule color="Selector">[.#]?-?[A-Za-z_][\w-]*|::?[\w-]+|\[[^\]]*\]|\*|&amp;</Rule>
+    <Rule color="Number">-?(\d+\.?\d*|\.\d+)(%|[a-zA-Z]+)?</Rule>
+    <Rule color="Operator">[&gt;+~]</Rule>
+    <Rule color="Punctuation">[(),;:]</Rule>
+  </RuleSet>
+
+  <RuleSet name="CssBlock">
+    <Span color="Comment" multiline="true">
+      <Begin>/\*</Begin>
+      <End>\*/</End>
+    </Span>
+    <Span color="Comment">
+      <Begin>(?&lt;![:\w/])//</Begin>
+    </Span>
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span multiline="true" ruleSet="CssBlock">
+      <Begin color="Punctuation">\{</Begin>
+      <End color="Punctuation">\}</End>
+    </Span>
+    <Span ruleSet="CssValue">
+      <Begin color="Variable">(\$|--)[\w-]+(?=\s*:(?![^;{}]*\{))</Begin>
+      <End color="Punctuation">;|(?=\})</End>
+    </Span>
+    <Span ruleSet="CssValue">
+      <Begin color="Property">-?[A-Za-z_][\w-]*(?=\s*:(?![^;{}]*\{))</Begin>
+      <End color="Punctuation">;|(?=\})</End>
+    </Span>
+    <Rule color="Keyword">@(media|supports|import|charset|namespace|font-face|keyframes|-webkit-keyframes|page|layer|container|property|include|extend|mixin|use|forward|if|else|each|for|while|function|return|content|at-root|debug|warn|error)\b</Rule>
+    <Rule color="Variable">\$[\w-]+|--[\w-]+|@[\w-]+</Rule>
+    <Rule color="Selector">[.#]?-?[A-Za-z_][\w-]*|::?[\w-]+|\[[^\]]*\]|\*|&amp;</Rule>
+    <Rule color="Operator">[&gt;+~]</Rule>
+    <Rule color="Punctuation">[(),;]</Rule>
+  </RuleSet>
+
+  <RuleSet name="CssValue">
+    <Span color="Comment" multiline="true">
+      <Begin>/\*</Begin>
+      <End>\*/</End>
+    </Span>
+    <Span color="Comment">
+      <Begin>(?&lt;![:\w/])//</Begin>
+    </Span>
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>url\((?![\s]*[&quot;\'])</Begin>
+      <End>\)</End>
+    </Span>
+    <Rule color="Keyword">!\s*important\b</Rule>
+    <Rule color="Number">\#[0-9a-fA-F]{3,8}\b</Rule>
+    <Rule color="Variable">\$[\w-]+|--[\w-]+|@[\w-]+</Rule>
+    <Rule color="Function">-?[A-Za-z_][\w-]*(?=\()</Rule>
+    <Rule color="Number">-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?(%|[a-zA-Z]+)?</Rule>
+    <Rule color="Value">-?[A-Za-z_][\w-]*</Rule>
+    <Rule color="Operator">[-+*/]</Rule>
+    <Rule color="Punctuation">[(),:]</Rule>
+  </RuleSet>
+
+</SyntaxDefinition>

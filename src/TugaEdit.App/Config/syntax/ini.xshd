@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="INI" extensions=".ini;.cfg;.conf" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3B7FC4" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Function" foreground="#A0862C" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Property" foreground="#5A9BD5" />
+  <Color name="Tag" foreground="#3B7FC4" />
+  <Color name="Attribute" foreground="#5A9BD5" />
+  <Color name="AttributeValue" foreground="#C27C46" />
+  <Color name="Entity" foreground="#B08D3C" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <!-- [section], key = value, ; or # comments -->
+  <RuleSet>
+    <Rule color="Comment">^\s*[;\#].*</Rule>
+    <Rule color="Tag">^\s*\[[^\]]*\]</Rule>
+    <Rule color="Property">^\s*[^=:\s;\#\[][^=:]*?(?=\s*[=:])</Rule>
+    <Rule color="Operator">[=:]</Rule>
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+        <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+    </Span>
+    <Rule color="Variable">\$\{[^}]*\}|%\([^)]*\)s?|%[A-Za-z_]+%</Rule>
+    <Keywords color="Constant">
+      <Word>true</Word><Word>false</Word><Word>yes</Word><Word>no</Word><Word>on</Word><Word>off</Word>
+      <Word>True</Word><Word>False</Word><Word>TRUE</Word><Word>FALSE</Word><Word>none</Word><Word>None</Word>
+    </Keywords>
+    <Rule color="Number">\b-?(0x[0-9a-fA-F]+|\d+(\.\d+)?)\b</Rule>
+  </RuleSet>
+</SyntaxDefinition>

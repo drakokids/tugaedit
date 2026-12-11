@@ -1,0 +1,33 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.App"
+             Name="Tuga Edit"
+             RequestedThemeVariant="Default">
+  <!-- "Default" follows the OS light/dark setting; the View menu can override it. -->
+  <!-- UI font sizes: defaults here, replaced at runtime from Settings (Services/Appearance.cs). -->
+  <Application.Resources>
+    <x:Double x:Key="UiFontSize">14</x:Double>
+    <x:Double x:Key="UiFontSizeSmall">13</x:Double>
+    <x:Double x:Key="UiFontSizeTiny">11</x:Double>
+    <x:Double x:Key="UiFontSizeLarge">16</x:Double>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+    <!-- Text in every window inherits the UI font size. -->
+    <Style Selector=":is(Window)">
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSize}" />
+    </Style>
+  </Application.Styles>
+
+  <!-- macOS application menu (the bold "Tuga Edit" menu). Ignored on other platforms. -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="{l:T Menu_About, Plain=True}" Click="OnAboutClick" />
+      <NativeMenuItemSeparator />
+      <NativeMenuItem Header="{l:T Menu_Settings, Plain=True}" Gesture="Cmd+OemComma" Click="OnSettingsClick" />
+    </NativeMenu>
+  </NativeMenu.Menu>
+</Application>

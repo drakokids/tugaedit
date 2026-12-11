@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>TugaEdit.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Reads .7z (and its LZMA encoder is used to write .7z, see SevenZipWriter). -->
+    <PackageReference Include="SharpCompress" />
+    <!-- Document previews: DOCX/XLSX → HTML, RTF → HTML, PDF pages rendered by PDFium (native, per OS). -->
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="RtfPipe" />
+    <PackageReference Include="bblanchon.PDFium.macOS" />
+    <PackageReference Include="bblanchon.PDFium.Win32" />
+    <PackageReference Include="bblanchon.PDFium.Linux" />
+  </ItemGroup>
+</Project>

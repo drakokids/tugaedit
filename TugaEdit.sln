@@ -1,0 +1,57 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{6C52ED59-983D-438A-A611-EC9C079C65C5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{1E5E5452-865C-445F-931E-4F2F2B4511E0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TugaEdit.Core", "src\TugaEdit.Core\TugaEdit.Core.csproj", "{2A0B4371-D63C-4458-9D3D-B86D6E201F61}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TugaEdit.Data", "src\TugaEdit.Data\TugaEdit.Data.csproj", "{BC458695-4EBE-4615-AFA7-763629A79F37}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TugaEdit.App", "src\TugaEdit.App\TugaEdit.App.csproj", "{87FD652F-FA9E-47D2-895E-750EFCC0D24A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TugaEdit.Data.Tests", "tests\TugaEdit.Data.Tests\TugaEdit.Data.Tests.csproj", "{15A58ABB-CF10-44D1-9EF1-1ECCC6C50752}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TugaEdit.App.Tests", "tests\TugaEdit.App.Tests\TugaEdit.App.Tests.csproj", "{BD78D987-0004-476D-99A5-3D20B0E1E467}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2A0B4371-D63C-4458-9D3D-B86D6E201F61}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2A0B4371-D63C-4458-9D3D-B86D6E201F61}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2A0B4371-D63C-4458-9D3D-B86D6E201F61}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2A0B4371-D63C-4458-9D3D-B86D6E201F61}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BC458695-4EBE-4615-AFA7-763629A79F37}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BC458695-4EBE-4615-AFA7-763629A79F37}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BC458695-4EBE-4615-AFA7-763629A79F37}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BC458695-4EBE-4615-AFA7-763629A79F37}.Release|Any CPU.Build.0 = Release|Any CPU
+		{87FD652F-FA9E-47D2-895E-750EFCC0D24A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{87FD652F-FA9E-47D2-895E-750EFCC0D24A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{87FD652F-FA9E-47D2-895E-750EFCC0D24A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{87FD652F-FA9E-47D2-895E-750EFCC0D24A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{15A58ABB-CF10-44D1-9EF1-1ECCC6C50752}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{15A58ABB-CF10-44D1-9EF1-1ECCC6C50752}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{15A58ABB-CF10-44D1-9EF1-1ECCC6C50752}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{15A58ABB-CF10-44D1-9EF1-1ECCC6C50752}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BD78D987-0004-476D-99A5-3D20B0E1E467}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD78D987-0004-476D-99A5-3D20B0E1E467}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD78D987-0004-476D-99A5-3D20B0E1E467}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD78D987-0004-476D-99A5-3D20B0E1E467}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{BD78D987-0004-476D-99A5-3D20B0E1E467} = {1E5E5452-865C-445F-931E-4F2F2B4511E0}
+		{2A0B4371-D63C-4458-9D3D-B86D6E201F61} = {6C52ED59-983D-438A-A611-EC9C079C65C5}
+		{BC458695-4EBE-4615-AFA7-763629A79F37} = {6C52ED59-983D-438A-A611-EC9C079C65C5}
+		{87FD652F-FA9E-47D2-895E-750EFCC0D24A} = {6C52ED59-983D-438A-A611-EC9C079C65C5}
+		{15A58ABB-CF10-44D1-9EF1-1ECCC6C50752} = {1E5E5452-865C-445F-931E-4F2F2B4511E0}
+	EndGlobalSection
+EndGlobal

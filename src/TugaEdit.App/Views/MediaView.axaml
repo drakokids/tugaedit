@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.MediaView"
+             x:DataType="vm:MediaTabViewModel">
+  <Grid RowDefinitions="Auto,*">
+    <!-- Top bar: file info + open in external app -->
+    <Border Padding="12,6" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="{Binding CategoryText}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding SizeText}" Opacity="0.7" />
+          <TextBlock Text="{l:T Preview_Badge}" FontStyle="Italic" Opacity="0.6" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="{l:T Media_OpenExternal}" Classes="accent"
+                Command="{Binding OpenExternalCommand}" />
+      </Grid>
+    </Border>
+
+    <!-- Images are shown; everything else gets an info card -->
+    <Image Grid.Row="1" Source="{Binding Image}" IsVisible="{Binding HasImage}"
+           Stretch="Uniform" StretchDirection="DownOnly" Margin="16" />
+
+    <StackPanel Grid.Row="1" IsVisible="{Binding !HasImage}" Spacing="8"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+      <TextBlock Text="{Binding Title}" FontSize="{DynamicResource UiFontSizeLarge}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+      <TextBlock Text="{Binding Message}" Opacity="0.7" HorizontalAlignment="Center" />
+    </StackPanel>
+  </Grid>
+</UserControl>

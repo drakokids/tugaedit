@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Twig" extensions=".twig" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3B7FC4" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Function" foreground="#A0862C" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Variable" foreground="#5A9BD5" />
+  <Color name="Property" foreground="#5A9BD5" />
+  <Color name="Tag" foreground="#3B7FC4" />
+  <Color name="Attribute" foreground="#5A9BD5" />
+  <Color name="AttributeValue" foreground="#C27C46" />
+  <Color name="Entity" foreground="#B08D3C" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <!-- HTML with Twig: {# comment #}, {{ expression }}, {% tag %} -->
+  <RuleSet name="TwigExpression">
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+        <Span begin="\\" end="." />
+        <Span color="Variable" begin="\#\{" end="\}" />
+      </RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+        <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Keywords color="Keyword">
+      <Word>if</Word><Word>elseif</Word><Word>else</Word><Word>endif</Word><Word>for</Word><Word>endfor</Word>
+      <Word>in</Word><Word>set</Word><Word>endset</Word><Word>block</Word><Word>endblock</Word><Word>extends</Word>
+      <Word>include</Word><Word>embed</Word><Word>endembed</Word><Word>import</Word><Word>from</Word><Word>as</Word>
+      <Word>macro</Word><Word>endmacro</Word><Word>with</Word><Word>endwith</Word><Word>only</Word><Word>ignore</Word>
+      <Word>missing</Word><Word>apply</Word><Word>endapply</Word><Word>autoescape</Word><Word>endautoescape</Word>
+      <Word>verbatim</Word><Word>endverbatim</Word><Word>spaceless</Word><Word>endspaceless</Word><Word>use</Word>
+      <Word>do</Word><Word>flush</Word><Word>sandbox</Word><Word>endsandbox</Word><Word>deprecated</Word><Word>guard</Word>
+      <Word>endguard</Word><Word>types</Word><Word>trans</Word><Word>endtrans</Word>
+      <Word>and</Word><Word>or</Word><Word>not</Word><Word>is</Word><Word>b-and</Word><Word>b-or</Word><Word>b-xor</Word>
+      <Word>matches</Word><Word>starts</Word><Word>ends</Word><Word>has</Word><Word>some</Word><Word>every</Word>
+    </Keywords>
+    <Keywords color="Constant">
+      <Word>true</Word><Word>false</Word><Word>null</Word><Word>none</Word><Word>loop</Word><Word>_self</Word>
+      <Word>defined</Word><Word>empty</Word><Word>even</Word><Word>odd</Word><Word>iterable</Word>
+    </Keywords>
+    <!-- |filter and function( -->
+    <Rule color="Function">(?&lt;=\|\s*)\w+|\b\w+(?=\s*\()</Rule>
+    <Rule color="Number">\b\d+(\.\d+)?\b</Rule>
+    <Rule color="Property">(?&lt;=\.)\w+</Rule>
+    <Rule color="Variable">\b[A-Za-z_]\w*\b</Rule>
+    <Rule color="Operator">[-+*/%~|=&lt;&gt;!?:.,]+|\.\.</Rule>
+    <Rule color="Punctuation">[()\[\]{}]</Rule>
+  </RuleSet>
+
+  <RuleSet name="Twig">
+    <Span color="Comment" multiline="true">
+      <Begin>\{\#</Begin>
+      <End>\#\}</End>
+    </Span>
+    <Span color="Preprocessor" ruleSet="TwigExpression" multiline="true">
+      <Begin>\{\{-?|\{%-?</Begin>
+      <End>-?\}\}|-?%\}</End>
+    </Span>
+  </RuleSet>
+
+  <RuleSet>
+    <Import ruleSet="Twig" />
+    <Span color="Comment" multiline="true">
+      <Begin>&lt;!--</Begin>
+      <End>--&gt;</End>
+    </Span>
+    <Span color="Preprocessor" multiline="true">
+      <Begin>&lt;!</Begin>
+      <End>&gt;</End>
+    </Span>
+    <Span color="Tag" multiline="true">
+      <Begin>&lt;/?[\w:-]*</Begin>
+      <End>/?&gt;</End>
+      <RuleSet>
+        <Import ruleSet="Twig" />
+        <Span color="AttributeValue" multiline="true">
+          <Begin>"</Begin>
+          <End>"</End>
+          <RuleSet>
+            <Import ruleSet="Twig" />
+          </RuleSet>
+        </Span>
+        <Span color="AttributeValue" multiline="true">
+          <Begin>'</Begin>
+          <End>'</End>
+          <RuleSet>
+            <Import ruleSet="Twig" />
+          </RuleSet>
+        </Span>
+        <Rule color="Attribute">[\w:@.-]+</Rule>
+        <Rule color="Punctuation">=</Rule>
+      </RuleSet>
+    </Span>
+    <Rule color="Entity">&amp;\#?\w+;</Rule>
+  </RuleSet>
+</SyntaxDefinition>

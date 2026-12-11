@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>TugaEdit.App</RootNamespace>
+    <AssemblyName>TugaEdit</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- WithCulture=false: "tuga.pt.json" must not be treated as a "pt" satellite resource -->
+    <EmbeddedResource Include="Localization\Strings\*.json" LogicalName="i18n.%(Filename).json" WithCulture="false" />
+    <!-- Default config (themes, languages, syntax). Copied to the user's config folder on first run. -->
+    <None Include="Config\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Avalonia.Controls.WebView" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="RoyalApps.RoyalTerminal.Avalonia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TugaEdit.Core\TugaEdit.Core.csproj" />
+    <ProjectReference Include="..\TugaEdit.Data\TugaEdit.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TugaEdit.App.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Pascal" extensions=".pas;.pp;.dpr;.lpr;.dpk" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic" />
+  <Color name="String" foreground="#C27C46" />
+  <Color name="Char" foreground="#C27C46" />
+  <Color name="Number" foreground="#3A9C8C" />
+  <Color name="Keyword" foreground="#3F7FD6" />
+  <Color name="Type" foreground="#2B9AA8" />
+  <Color name="Function" foreground="#B8862B" />
+  <Color name="Preprocessor" foreground="#9C6BC8" />
+  <Color name="Operator" foreground="#8A8A8A" />
+  <Color name="Constant" foreground="#C25E9E" />
+  <Color name="Punctuation" foreground="#8A8A8A" />
+
+  <RuleSet ignoreCase="true">
+    <Span color="Preprocessor" multiline="true">
+      <Begin>\{\$</Begin>
+      <End>\}</End>
+    </Span>
+    <Span color="Preprocessor" multiline="true">
+      <Begin>\(\*\$</Begin>
+      <End>\*\)</End>
+    </Span>
+    <Span color="Comment" multiline="true">
+      <Begin>\{</Begin>
+      <End>\}</End>
+    </Span>
+    <Span color="Comment" multiline="true">
+      <Begin>\(\*</Begin>
+      <End>\*\)</End>
+    </Span>
+    <Span color="Comment">
+      <Begin>//</Begin>
+    </Span>
+    <Span color="String">
+      <Begin>'</Begin>
+      <End>'</End>
+      <RuleSet>
+    <Span begin="''" end="" />
+      </RuleSet>
+    </Span>
+    <Keywords color="Keyword">
+      <Word>and</Word>
+      <Word>array</Word>
+      <Word>as</Word>
+      <Word>asm</Word>
+      <Word>begin</Word>
+      <Word>case</Word>
+      <Word>class</Word>
+      <Word>const</Word>
+      <Word>constructor</Word>
+      <Word>destructor</Word>
+      <Word>dispinterface</Word>
+      <Word>div</Word>
+      <Word>do</Word>
+      <Word>downto</Word>
+      <Word>else</Word>
+      <Word>end</Word>
+      <Word>except</Word>
+      <Word>exports</Word>
+      <Word>file</Word>
+      <Word>finalization</Word>
+      <Word>finally</Word>
+      <Word>for</Word>
+      <Word>function</Word>
+      <Word>goto</Word>
+      <Word>if</Word>
+      <Word>implementation</Word>
+      <Word>in</Word>
+      <Word>inherited</Word>
+      <Word>initialization</Word>
+      <Word>inline</Word>
+      <Word>interface</Word>
+      <Word>is</Word>
+      <Word>label</Word>
+      <Word>library</Word>
+      <Word>mod</Word>
+      <Word>not</Word>
+      <Word>object</Word>
+      <Word>of</Word>
+      <Word>on</Word>
+      <Word>or</Word>
+      <Word>out</Word>
+      <Word>packed</Word>
+      <Word>procedure</Word>
+      <Word>program</Word>
+      <Word>property</Word>
+      <Word>raise</Word>
+      <Word>record</Word>
+      <Word>repeat</Word>
+      <Word>resourcestring</Word>
+      <Word>set</Word>
+      <Word>shl</Word>
+      <Word>shr</Word>
+      <Word>then</Word>
+      <Word>threadvar</Word>
+      <Word>to</Word>
+      <Word>try</Word>
+      <Word>type</Word>
+      <Word>unit</Word>
+      <Word>until</Word>
+      <Word>uses</Word>
+      <Word>var</Word>
+      <Word>while</Word>
+      <Word>with</Word>
+      <Word>xor</Word>
+      <Word>absolute</Word>
+      <Word>abstract</Word>
+      <Word>assembler</Word>
+      <Word>cdecl</Word>
+      <Word>default</Word>
+      <Word>deprecated</Word>
+      <Word>dynamic</Word>
+      <Word>export</Word>
+      <Word>external</Word>
+      <Word>forward</Word>
+      <Word>generic</Word>
+      <Word>helper</Word>
+      <Word>index</Word>
+      <Word>message</Word>
+      <Word>name</Word>
+      <Word>operator</Word>
+      <Word>overload</Word>
+      <Word>override</Word>
+      <Word>platform</Word>
+      <Word>private</Word>
+      <Word>protected</Word>
+      <Word>public</Word>
+      <Word>published</Word>
+      <Word>read</Word>
+      <Word>register</Word>
+      <Word>reintroduce</Word>
+      <Word>safecall</Word>
+      <Word>sealed</Word>
+      <Word>specialize</Word>
+      <Word>static</Word>
+      <Word>stdcall</Word>
+      <Word>strict</Word>
+      <Word>stored</Word>
+      <Word>virtual</Word>
+      <Word>write</Word>
+      <Word>writeonly</Word>
+      <Word>final</Word>
+      <Word>self</Word>
+      <Word>result</Word>
+      <Word>exit</Word>
+    </Keywords>
+    <Keywords color="Type">
+      <Word>Integer</Word>
+      <Word>Cardinal</Word>
+      <Word>ShortInt</Word>
+      <Word>SmallInt</Word>
+      <Word>LongInt</Word>
+      <Word>Int64</Word>
+      <Word>Byte</Word>
+      <Word>Word</Word>
+      <Word>LongWord</Word>
+      <Word>DWord</Word>
+      <Word>QWord</Word>
+      <Word>UInt64</Word>
+      <Word>NativeInt</Word>
+      <Word>NativeUInt</Word>
+      <Word>SizeInt</Word>
+      <Word>PtrInt</Word>
+      <Word>PtrUInt</Word>
+      <Word>Boolean</Word>
+      <Word>ByteBool</Word>
+      <Word>WordBool</Word>
+      <Word>LongBool</Word>
+      <Word>Char</Word>
+      <Word>AnsiChar</Word>
+      <Word>WideChar</Word>
+      <Word>String</Word>
+      <Word>AnsiString</Word>
+      <Word>WideString</Word>
+      <Word>UnicodeString</Word>
+      <Word>ShortString</Word>
+      <Word>PChar</Word>
+      <Word>PAnsiChar</Word>
+      <Word>PWideChar</Word>
+      <Word>Pointer</Word>
+      <Word>Real</Word>
+      <Word>Single</Word>
+      <Word>Double</Word>
+      <Word>Extended</Word>
+      <Word>Currency</Word>
+      <Word>Comp</Word>
+      <Word>Variant</Word>
+      <Word>OleVariant</Word>
+      <Word>TObject</Word>
+      <Word>TClass</Word>
+      <Word>Text</Word>
+    </Keywords>
+    <Keywords color="Constant">
+      <Word>True</Word>
+      <Word>False</Word>
+      <Word>nil</Word>
+    </Keywords>
+    <Rule color="Char">\#(\d+|\$[0-9a-fA-F]+)</Rule>
+    <Rule color="Function">\b[A-Za-z_]\w*(?=\s*\()</Rule>
+    <Rule color="Number">\$[0-9a-fA-F]+\b|%[01]+\b|&amp;[0-7]+\b|\b\d+(\.\d+)?([eE][+-]?\d+)?\b</Rule>
+    <Rule color="Operator">[-+*/=&lt;&gt;:@^]+</Rule>
+    <Rule color="Punctuation">[()\[\];,.]</Rule>
+  </RuleSet>
+
+</SyntaxDefinition>

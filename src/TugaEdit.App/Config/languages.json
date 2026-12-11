@@ -1,0 +1,39 @@
+{
+  // Valores por omissão para todas as linguagens.
+  "defaults": {
+    "tabSize": 4,
+    "useSpaces": true,
+    "wordWrap": false
+  },
+
+  // Cada linguagem: extensões, ficheiro de sintaxe (pasta syntax/) e opções que sobrepõem as de cima
+  // "extensions" aceita extensões (".go"), extensões compostas (".webp.import") e nomes exatos ("go.mod").
+  // Ordem de procura: nome exato do ficheiro, depois a extensão mais comprida que encaixa.
+  // e as do tema: tabSize, useSpaces, wordWrap, fontFamily, fontSize.
+  // "colors" sobrepõe as cores do tema só para esta linguagem, ex.: "colors": { "Keyword": { "foreground": "#FF0000", "bold": true } }
+  "languages": [
+    { "id": "go",         "name": "Go",         "extensions": [".go"],                                  "syntax": "go.xshd",         "useSpaces": false },
+    { "id": "pascal",     "name": "Pascal",     "extensions": [".pas", ".pp", ".dpr", ".lpr", ".inc"],  "syntax": "pascal.xshd",     "tabSize": 2 },
+    { "id": "c",          "name": "C",          "extensions": [".c", ".h"],                             "syntax": "c.xshd" },
+    { "id": "cpp",        "name": "C++",        "extensions": [".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx", ".ino"], "syntax": "cpp.xshd" },
+    { "id": "csharp",     "name": "C#",         "extensions": [".cs", ".csx"],                          "syntax": "csharp.xshd" },
+    { "id": "java",       "name": "Java",       "extensions": [".java", ".kt", ".kts"],                 "syntax": "java.xshd" },
+    { "id": "javascript", "name": "JavaScript", "extensions": [".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"], "syntax": "javascript.xshd", "tabSize": 2 },
+    { "id": "css",        "name": "CSS",        "extensions": [".css", ".scss", ".less"],               "syntax": "css.xshd",        "tabSize": 2 },
+    { "id": "html",       "name": "HTML",       "extensions": [".html", ".htm", ".xhtml", ".vue"],      "syntax": "html.xshd",       "tabSize": 2 },
+    { "id": "php",        "name": "PHP",        "extensions": [".php", ".phtml"],                       "syntax": "php.xshd" },
+    { "id": "json",       "name": "JSON",       "extensions": [".json", ".jsonc", "composer.lock", "flake.lock", "Pipfile.lock", "package.resolved", ".code-workspace"], "syntax": "json.xshd", "tabSize": 2 },
+    { "id": "xml",        "name": "XML",        "extensions": [".xml", ".xaml", ".axaml", ".csproj", ".props", ".targets", ".xshd", ".plist", ".sln"], "syntax": "xml.xshd", "tabSize": 2 },
+    { "id": "markdown",   "name": "Markdown",   "extensions": [".md", ".markdown"],                     "syntax": "markdown.xshd",   "wordWrap": true },
+    { "id": "python",     "name": "Python",     "extensions": [".py", ".pyw"],                          "syntax": "python.xshd" },
+    { "id": "sql",        "name": "SQL",        "extensions": [".sql"],                                 "syntax": "sql.xshd" },
+    { "id": "shell",      "name": "Shell",      "extensions": [".sh", ".bash", ".zsh"],                 "syntax": "shell.xshd",      "tabSize": 2 },
+    { "id": "yaml",       "name": "YAML",       "extensions": [".yml", ".yaml", "yarn.lock", "pubspec.lock", "Podfile.lock"], "syntax": "yaml.xshd", "tabSize": 2 },
+    { "id": "ini",        "name": "INI",        "extensions": [".ini", ".cfg", ".conf", ".editorconfig", ".desktop", ".properties", ".gitconfig"], "syntax": "ini.xshd" },
+    { "id": "toml",       "name": "TOML",       "extensions": [".toml", ".lock", "Cargo.lock", "poetry.lock", "uv.lock", "pdm.lock"], "syntax": "toml.xshd" },
+    { "id": "gomod",      "name": "Go module",  "extensions": [".mod", ".sum", "go.mod", "go.sum", "go.work", "go.work.sum"], "syntax": "gomod.xshd", "useSpaces": false },
+    { "id": "makefile",   "name": "Makefile",   "extensions": [".mk", ".mak", "Makefile", "makefile", "GNUmakefile"], "syntax": "makefile.xshd", "useSpaces": false },
+    { "id": "godot",      "name": "Godot",      "extensions": [".tscn", ".tres", ".godot", ".import", ".escn"], "syntax": "godot.xshd", "useSpaces": false },
+    { "id": "twig",       "name": "Twig",       "extensions": [".twig", ".html.twig"],                  "syntax": "twig.xshd",       "tabSize": 2 }
+  ]
+}

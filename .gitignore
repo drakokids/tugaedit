@@ -36,8 +36,23 @@ ScaffoldingReadMe.txt
 # NuGet Symbol Packages
 *.snupkg
 
-# dotenv environment variables file
+# Local configuration: never committed. Each one that the project needs has a
+# committed "*.example" copy to start from (cp x.example x).
 .env
+.env.*
+*.local.json
+*.local.props
+*.local.sh
+*.local.cmd
+[Pp]roperties/launchSettings.json
+!*.example
+!*.example.*
+
+# App data (settings + recent files live in SQLite), e.g. TUGAEDIT_DATA_DIR inside the repo
+*.db
+*.db-shm
+*.db-wal
+.tugaedit-data/
 
 # Others
 ~$*
@@ -55,3 +70,12 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# IDEs / OS / tools
+.idea/
+.vs/
+.vscode/
+*.user
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
