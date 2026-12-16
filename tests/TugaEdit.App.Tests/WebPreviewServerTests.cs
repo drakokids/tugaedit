@@ -83,6 +83,7 @@ public sealed class WebPreviewServerTests : IDisposable
         var escaped = new Uri($"{uri.GetLeftPart(UriPartial.Authority)}{uri.Segments[0]}{uri.Segments[1]}..%2F..%2Fetc%2Fpasswd");
         var response = await _http.GetAsync(escaped, TestContext.Current.CancellationToken);
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        // Our own check answers 404; on Windows http.sys may refuse the encoded path first (403).
+        Assert.Contains(response.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.Forbidden });
     }
 }

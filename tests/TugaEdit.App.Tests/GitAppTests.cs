@@ -12,6 +12,15 @@ namespace TugaEdit.App.Tests;
 /// <summary>Phase 4 in the app: Commit page, compare with HEAD, blocks, history tab.</summary>
 public sealed class GitAppTests
 {
+    private static async Task PollAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 100 && !condition(); i++)
+        {
+            await Task.Delay(50);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        }
+    }
+
     private static async Task<(TestEnvironment Env, GitRepo Repo, MainWindowViewModel Vm, GitViewModel Git)> OpenRepoAsync(
         Action<GitRepo>? setup = null)
     {
@@ -58,8 +67,7 @@ public sealed class GitAppTests
 
         // Amend starts from the last message.
         git.Amend = true;
-        await Task.Delay(50);
-        Dispatcher.UIThread.RunJobs();
+        await PollAsync(() => git.CommitMessage == "print one"); // git is slower on Windows than a fixed delay
         Assert.Equal("print one", git.CommitMessage);
 
         // An error is shown as git wrote it.
@@ -162,8 +170,7 @@ public sealed class GitAppTests
         Assert.Equal(["feature", "main"], history.LocalBranches.Select(b => b.Name).Order());
         Assert.Equal(history.Rows[0], history.SelectedRow);
         history.SelectedRow = mainRow;
-        await Task.Delay(100);
-        Dispatcher.UIThread.RunJobs();
+        await PollAsync(() => history.DetailsMessage.Contains("main work", StringComparison.Ordinal) && history.Files.Count > 0);
         Assert.Contains("main work", history.DetailsMessage);
         Assert.Equal("README.md", Assert.Single(history.Files).File.Path);
 

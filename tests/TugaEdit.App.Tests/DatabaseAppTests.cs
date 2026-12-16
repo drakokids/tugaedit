@@ -77,8 +77,8 @@ public sealed class DatabaseAppTests
         Assert.Single(vm.DbConnections);
 
         // A missing file shows the error in the tree (and can be retried).
+        SqliteConnection.ClearAllPools(); // Windows cannot move a file SQLite still holds open
         File.Move(Path.Combine(root, "shop.db"), Path.Combine(root, "moved.db"));
-        SqliteConnection.ClearAllPools();
         await connection.ReloadAsync();
         Assert.True(connection.Children.Single().IsError);
     }

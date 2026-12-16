@@ -37,8 +37,11 @@ public sealed class TestEnvironment : IDisposable
         var vm = new MainWindowViewModel(Dialogs, new RecentFilesRepository(db), new FileHistoryRepository(db),
             Settings, fileTypes, EditorConfig, Server, new DbSecretsRepository(db), Lsp);
         await vm.Initialization;
+        _viewModels.Add(vm);
         return vm;
     }
+
+    private readonly List<MainWindowViewModel> _viewModels = [];
 
     /// <summary>Language servers for the view model (tests give one with in-process fake servers); none by default.</summary>
     public TugaEdit.Core.Lsp.LspManager? Lsp { get; set; }
@@ -76,8 +79,32 @@ public sealed class TestEnvironment : IDisposable
     public void Dispose()
     {
         Server.Dispose();
+        // Tabs hold files open (query tabs keep their SQLite connection): Windows cannot delete those.
+        foreach (var tab in _viewModels.SelectMany(v => v.Projects).SelectMany(p => p.Tabs).ToList()) tab.Dispose();
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Dir.Delete(recursive: true);
+        DeleteTree(Dir.FullName);
+    }
+
+    /// <summary>Windows: git leaves read-only object files, and SQLite may release its file a moment later.</summary>
+    private static void DeleteTree(string path)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+                    File.SetAttributes(file, FileAttributes.Normal);
+                Directory.Delete(path, recursive: true);
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < 10)
+            {
+                Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                Thread.Sleep(100);
+            }
+        }
     }
 }
 

@@ -470,7 +470,6 @@ public sealed class LspManager : IDisposable
             servers = _servers.Values.ToList();
             _servers.Clear();
             _documents.Clear();
-            _diagnostics.Clear();
         }
         foreach (var server in servers)
         {
@@ -478,6 +477,8 @@ public sealed class LspManager : IDisposable
             server.Client = null;
             server.State = LspServerState.Stopped;
         }
+        // Only once the clients are stopped: a server can still publish diagnostics while shutting down.
+        lock (_lock) _diagnostics.Clear();
         ServersChanged?.Invoke();
         DiagnosticsChanged?.Invoke("");
     }
