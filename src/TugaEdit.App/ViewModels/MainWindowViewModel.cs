@@ -13,6 +13,7 @@ using TugaEdit.Core.Archives;
 using TugaEdit.Core.Documents;
 using TugaEdit.Core.Lsp;
 using TugaEdit.Core.Models;
+using TugaEdit.Core.Resources;
 using TugaEdit.Core.Services;
 using TugaEdit.Core.Settings;
 using TugaEdit.Core.Text;
@@ -230,7 +231,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     /// <summary>Closes all tabs (asking to save) and consoles of a project. False if the user cancelled.</summary>
     private async Task<bool> CloseProjectContentsAsync(ProjectViewModel project)
     {
-        if (project.Tabs.OfType<EditorTabViewModel>().Any(t => t.IsDirty) && !ReferenceEquals(project, ActiveProject))
+        if (project.Tabs.Any(HasUnsavedChanges) && !ReferenceEquals(project, ActiveProject))
             SwitchTo(project);
 
         foreach (var tab in project.Tabs.ToList())
@@ -407,6 +408,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         EditorTabViewModel e => _editorConfig.FindLanguage(e.FilePath)?.Name ?? Loc.Instance.Plain("Category_Text"),
         MediaTabViewModel m => m.CategoryText,
+        ResourceTabViewModel r => r.KindText,
         _ => "",
     };
 
@@ -609,7 +611,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public async Task OpenPathAsync(string path)
     {
         var category = _fileTypes.Classify(path);
-        if (category != FileCategory.Text)
+        if (category != FileCategory.Text && !IsResourceFile(path))
         {
             OpenExternal(path, category);
             return;
@@ -636,7 +638,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             var tooLarge = category == FileCategory.Text && size > _fileTypes.MaxEditorBytes;
 
             TabViewModel tab;
-            if (category == FileCategory.Text && !tooLarge)
+            if (TryCreateResourceTab(path, preview) is { } resourceTab)
+            {
+                tab = resourceTab; // .res / .icns: the app's own resource editors
+            }
+            else if (category == FileCategory.Text && !tooLarge)
             {
                 // Disk or inside an archive; the encoding is detected and kept for saving.
                 var (content, encoding) = await Task.Run(() => FileStore.ReadText(path));
@@ -665,6 +671,37 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             return null;
         }
     }
+
+    /// <summary>A .res / .icns file whose content the resource editors understand.</summary>
+    private static bool IsResourceFile(string path)
+    {
+        if (!ResourceFiles.HasResourceExtension(path)) return false;
+        try
+        {
+            return ResourceFiles.Detect(path, FileStore.ReadPrefix(path, 64)) != ResourceFileKind.None;
+        }
+        catch (Exception e) when (FileStore.IsArchiveError(e))
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The resource editor for a .res / .icns file; null when it isn't one (or is damaged: then shown as binary).</summary>
+    private ResourceTabViewModel? TryCreateResourceTab(string path, bool preview)
+    {
+        if (!ResourceFiles.HasResourceExtension(path) || FileStore.Length(path) > MaxResourceBytes) return null;
+        try
+        {
+            return ResourceTabViewModel.Create(path, preview, _dialogs, OpenExternal);
+        }
+        catch (InvalidDataException e)
+        {
+            StatusText = Loc.Instance.Format("Status_OpenError", e.Message);
+            return null;
+        }
+    }
+
+    private const long MaxResourceBytes = 256L * 1024 * 1024;
 
     /// <summary>"Edit" button on a preview tab: it becomes a normal, editable tab.</summary>
     [RelayCommand]
@@ -702,19 +739,53 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    private bool CanSave => ActiveTab is EditorTabViewModel { IsPreview: false };
+    private bool CanSave => ActiveTab is EditorTabViewModel { IsPreview: false } or ResourceTabViewModel { SupportsEditing: true };
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task Save()
     {
         if (ActiveTab is EditorTabViewModel tab) await SaveTabAsync(tab, tab.FilePath);
+        else if (ActiveTab is ResourceTabViewModel resource) await SaveResourceTabAsync(resource, resource.FilePath);
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAs()
     {
         if (ActiveTab is EditorTabViewModel tab) await SaveTabAsync(tab, null);
+        else if (ActiveTab is ResourceTabViewModel resource) await SaveResourceTabAsync(resource, null);
     }
+
+    /// <summary>Writes a .res / .icns tab. True when the file was written.</summary>
+    private async Task<bool> SaveResourceTabAsync(ResourceTabViewModel tab, string? path)
+    {
+        path ??= await _dialogs.PickFileToSaveAsync(Loc.Instance.Plain("Dialog_SaveAs"), tab.Title);
+        if (path is null) return false;
+        if (tab.IsReadOnly && tab.FilePath is { } current && SamePath(path, current))
+        {
+            StatusText = Loc.Instance.Format("Status_ReadOnly", tab.Title);
+            return false;
+        }
+        try
+        {
+            var data = tab.Serialize();
+            await Task.Run(() => FileStore.WriteAllBytes(path, data));
+            tab.FilePath = path;
+            tab.IsDirty = false;
+            tab.IsPreview = false;
+            await TouchRecentAsync(path);
+            StatusText = Loc.Instance.Format("Status_Saved", path);
+            return true;
+        }
+        catch (Exception e) when (FileStore.IsArchiveError(e))
+        {
+            StatusText = Loc.Instance.Format("Status_SaveError", e.Message);
+            return false;
+        }
+    }
+
+    /// <summary>A tab with changes that are not on disk.</summary>
+    private static bool HasUnsavedChanges(TabViewModel tab) =>
+        tab is EditorTabViewModel { IsDirty: true } or ResourceTabViewModel { IsDirty: true };
 
     /// <returns>True when the file was written.</returns>
     private async Task<bool> SaveTabAsync(EditorTabViewModel tab, string? path)
@@ -782,12 +853,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     private async Task<bool> ConfirmDiscardAsync(TabViewModel tab)
     {
-        if (tab is not EditorTabViewModel { IsDirty: true } editor) return true;
+        if (!HasUnsavedChanges(tab)) return true;
 
-        ActiveTab = editor;
-        return await _dialogs.AskSaveChangesAsync(editor.Title) switch
+        ActiveTab = tab;
+        return await _dialogs.AskSaveChangesAsync(tab.Title) switch
         {
-            SaveChoice.Save => await SaveTabAsync(editor, editor.FilePath),
+            SaveChoice.Save => tab is ResourceTabViewModel resource
+                ? await SaveResourceTabAsync(resource, resource.FilePath)
+                : await SaveTabAsync((EditorTabViewModel)tab, tab.FilePath),
             SaveChoice.DontSave => true,
             _ => false,
         };
@@ -799,7 +872,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         await PersistProjectsAsync(); // remember what was open before tabs start closing
         foreach (var project in Projects.ToList())
         {
-            if (!project.Tabs.OfType<EditorTabViewModel>().Any(t => t.IsDirty)) continue;
+            if (!project.Tabs.Any(HasUnsavedChanges)) continue;
             if (!ReferenceEquals(project, ActiveProject)) SwitchTo(project);
             foreach (var tab in project.Tabs.ToList())
                 if (!await ConfirmDiscardAsync(tab)) return false;

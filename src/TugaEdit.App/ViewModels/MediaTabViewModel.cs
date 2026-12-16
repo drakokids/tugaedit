@@ -51,7 +51,7 @@ public sealed partial class MediaTabViewModel : TabViewModel
     [RelayCommand]
     private void OpenExternal() => _openExternal(FilePath!, Category);
 
-    private static string FormatSize(long bytes)
+    internal static string FormatSize(long bytes)
     {
         string[] units = ["B", "KB", "MB", "GB"];
         double size = bytes;

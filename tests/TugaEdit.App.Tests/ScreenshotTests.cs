@@ -153,4 +153,63 @@ public sealed class ScreenshotTests
         window.CaptureRenderedFrame()?.Save(Path.Combine(dir, "problems.png"));
         window.Close();
     }
+
+    [AvaloniaFact]
+    public async Task Resource_screens()
+    {
+        if (TestAppBuilder.ScreenshotDir is not { } dir) return;
+        Directory.CreateDirectory(dir);
+
+        var env = new TestEnvironment();
+        using var _ = env;
+        var root = env.CreateFolder("app");
+        var res = new TugaEdit.Core.Resources.Win32ResFile();
+        res.ImportGroup(TugaEdit.Core.Resources.ResId.Parse("MAINICON"), 1033,
+            TugaEdit.Core.Imaging.IcoFile.FromPicture(ResourceCoreTests.Gradient(256, 256)), cursor: false);
+        TugaEdit.Core.Resources.Win32StringTable.Write(res, 1033, new Dictionary<ushort, string> { [1] = "Hello", [2] = "World", [100] = "Bye" });
+        res.Resources.Add(new TugaEdit.Core.Resources.Win32Resource
+        {
+            Type = TugaEdit.Core.Resources.ResId.Of(TugaEdit.Core.Resources.ResType.Version), Name = TugaEdit.Core.Resources.ResId.Of(1),
+            Language = 1033, Data = TugaEdit.Core.Resources.Win32VersionInfo.CreateDefault(1033).Serialize(),
+        });
+        var resPath = Path.Combine(root, "app.res");
+        File.WriteAllBytes(resPath, res.Serialize());
+        var icns = new TugaEdit.Core.Resources.IcnsFile();
+        icns.GenerateFrom(ResourceCoreTests.Gradient(1024, 1024));
+        var icnsPath = Path.Combine(root, "app.icns");
+        File.WriteAllBytes(icnsPath, icns.Serialize());
+        var godotPath = Path.Combine(root, "thing.res");
+        File.WriteAllBytes(godotPath, ResourceCoreTests.GodotSample());
+
+        var vm = await env.CreateViewModelAsync();
+        await vm.OpenFolderAsync(root);
+        var window = new MainWindow { DataContext = vm, Width = 1400, Height = 850 };
+        window.Show();
+
+        void Shot(string name)
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.CaptureRenderedFrame()?.Save(Path.Combine(dir, name));
+        }
+
+        await vm.OpenPathAsync(resPath);
+        await Task.Delay(200);
+        Shot("res-icons.png");
+        var tab = (Win32ResTabViewModel)vm.ActiveTab!;
+        tab.SelectedNode = tab.Types.Single(t => t.Name == "STRINGTABLE").Entries[0];
+        await Task.Delay(200);
+        Shot("res-strings.png");
+        tab.SelectedNode = tab.Types.Single(t => t.Name == "VERSIONINFO").Entries[0];
+        await Task.Delay(200);
+        Shot("res-version.png");
+
+        await vm.PreviewPathAsync(icnsPath);
+        await Task.Delay(200);
+        Shot("icns.png");
+
+        await vm.PreviewPathAsync(godotPath);
+        await Task.Delay(200);
+        Shot("godot.png");
+        window.Close();
+    }
 }

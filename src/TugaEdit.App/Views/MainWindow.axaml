@@ -25,6 +25,15 @@
     <DataTemplate DataType="vm:DocumentTabViewModel">
       <v:DocumentView />
     </DataTemplate>
+    <DataTemplate DataType="vm:Win32ResTabViewModel">
+      <v:Win32ResView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:IcnsTabViewModel">
+      <v:IcnsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:GodotResTabViewModel">
+      <v:GodotResView />
+    </DataTemplate>
     <DataTemplate DataType="vm:GitHistoryTabViewModel">
       <v:GitHistoryView />
     </DataTemplate>

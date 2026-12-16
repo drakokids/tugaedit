@@ -161,6 +161,17 @@ Marcar `[x]` à medida que se faz.
   contadores na barra de estado, secção nas Definições; manual `docs/manual/{pt,en}/code.md`; testes `LspTests`
   (servidor falso em processo por pipes + gopls real com `TUGAEDIT_TEST_GOPLS=1`) e `CodeIntelligenceTests`.
 
+## Recursos binários: .res e .icns ✅
+- [x] `.res` do Windows (32 bits): ler/gravar (`Core/Resources/Win32ResFile.cs`), grupos de ícones/cursores
+      (importar `.ico`/`.cur` ou imagem, exportar), `STRINGTABLE` por idioma, `VERSIONINFO`, manifesto/texto, hex.
+- [x] `.res` binário do Godot (`RSRC`, formatos 3–6): só leitura, propriedades em árvore, `Image` sem compressão.
+- [x] `.icns`: PNG, RGB+máscara (RLE), ARGB; gerar conjunto padrão, adicionar/substituir/remover, exportar PNG; TOC refeito.
+- Feito: `Core/Imaging/{RgbaImage,PngCodec,DibCodec,IcoFile}.cs` (PNG, DIB e ICO próprios, redimensionar — sem UI,
+  testável), `Core/Resources/*`, `ResourceTabViewModel` (+ `Win32ResTabViewModel`, `IcnsTabViewModel`,
+  `GodotResTabViewModel`) e vistas; gravar/confirmar ao fechar no `MainWindowViewModel`; manual
+  `docs/manual/{pt,en}/resources.md`; testes `ResourceCoreTests` (incl. `.res` do Free Pascal e `.icns` do sistema,
+  se existirem) e `ResourceTabTests`.
+
 ## Fase 8 — GUI de código em caixas (Go)
 - [ ] Vista em caixas: uma caixa por tipo/função/método (assinatura + corpo recolhido), agrupadas por
       tipo recetor; símbolos e intervalos vindos do LSP (`textDocument/documentSymbol` do gopls).

@@ -120,6 +120,8 @@ public sealed partial class MainWindowViewModel
     {
         foreach (var tab in Tabs.OfType<EditorTabViewModel>().Where(t => t is { IsDirty: true, IsEditable: true, FilePath: not null }).ToList())
             await SaveTabAsync(tab, tab.FilePath);
+        foreach (var tab in Tabs.OfType<ResourceTabViewModel>().Where(t => t is { IsDirty: true, CanEdit: true, FilePath: not null }).ToList())
+            await SaveResourceTabAsync(tab, tab.FilePath);
     }
 
     /// <summary>

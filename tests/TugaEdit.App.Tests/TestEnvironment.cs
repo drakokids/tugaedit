@@ -172,9 +172,12 @@ public sealed class FakeDialogs : IDialogService
     public Task ShowMessageAsync(string title, string message) { Messages.Add(message); return Task.CompletedTask; }
 
     public void Attach(Window owner) { }
-    public Task<string?> PickFileToOpenAsync(string title) => Task.FromResult<string?>(null);
+    /// <summary>What the open / save file pickers answer (null = cancelled).</summary>
+    public string? OpenFileAnswer { get; set; }
+    public string? SaveFileAnswer { get; set; }
+    public Task<string?> PickFileToOpenAsync(string title) => Task.FromResult(OpenFileAnswer);
     public Task<string?> PickFolderAsync(string title) => Task.FromResult<string?>(null);
-    public Task<string?> PickFileToSaveAsync(string title, string suggestedName) => Task.FromResult<string?>(null);
+    public Task<string?> PickFileToSaveAsync(string title, string suggestedName) => Task.FromResult(SaveFileAnswer);
     public Task<string?> PickApplicationAsync(string title) => Task.FromResult<string?>(null);
     public Task ShowSettingsAsync(SettingsViewModel viewModel) => Task.CompletedTask;
     public Task ShowAboutAsync() => Task.CompletedTask;

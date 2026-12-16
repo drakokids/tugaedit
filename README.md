@@ -26,6 +26,12 @@ Próximas funcionalidades e estado: ver [PLAN.md](PLAN.md).
 - **Pré-visualização de documentos** no separador de pré-visualização: PDF (páginas desenhadas pelo PDFium, só as
   visíveis, com zoom), Word `.docx`, Excel `.xlsx` (um separador por folha) e RTF (convertidos para HTML). Duplo clique
   ou "Abrir na app externa" abre-os na aplicação configurada. Também funciona para documentos dentro de `.zip`/`.7z`.
+- **Recursos `.res` e ícones `.icns`** num editor próprio: `.res` do Windows (rc, windres, Delphi, Lazarus/FPC, Go)
+  com pré-visualização de ícones, cursores, bitmaps e imagens, e edição de tabelas de textos, informação de versão,
+  manifesto e texto; adicionar/substituir/exportar/mudar nome/remover recursos (um `.ico` ou qualquer imagem vira
+  grupo de ícones). `.res` binários do Godot em árvore, só leitura. `.icns`: todos os tamanhos, gerar o conjunto a
+  partir de uma imagem, adicionar/substituir/remover tamanhos, exportar PNG.
+  Manual: [docs/manual/pt/resources.md](docs/manual/pt/resources.md).
 - **Arquivos `.zip` e `.7z`** aparecem no explorador como pastas: clicar num ficheiro lá dentro mostra-o em
   pré-visualização, "Editar" abre-o e Guardar regrava o arquivo (primeiro num ficheiro temporário, depois troca, para
   nunca ficar meio escrito). O `.7z` é regravado num bloco LZMA único; arquivos com palavra-passe não são suportados.

@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:v="using:TugaEdit.App.Views"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.Win32ResView"
+             x:DataType="vm:Win32ResTabViewModel">
+  <UserControl.Styles>
+    <Style Selector="TreeView#Tree TreeViewItem">
+      <Setter Property="IsExpanded" Value="True" />
+    </Style>
+    <Style Selector="StackPanel.toolbar > Button">
+      <Setter Property="Padding" Value="10,3" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <!-- Icons, cursors, bitmaps, pictures -->
+    <DataTemplate DataType="vm:ResImagesDetail">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16" Spacing="8" VerticalAlignment="Top">
+          <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" Opacity="0.7" />
+          <ItemsControl ItemsSource="{Binding Images}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ResImageViewModel">
+                <StackPanel Margin="0,0,16,16" Spacing="4" VerticalAlignment="Bottom">
+                  <Border Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="6" CornerRadius="4"
+                          HorizontalAlignment="Left">
+                    <Panel Width="{Binding DisplayWidth}" Height="{Binding DisplayHeight}">
+                      <Image Source="{Binding Bitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+                      <TextBlock Text="?" IsVisible="{Binding !HasBitmap}" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.5" />
+                    </Panel>
+                  </Border>
+                  <TextBlock Text="{Binding Details}" FontSize="{DynamicResource UiFontSizeTiny}" Opacity="0.7" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DataTemplate>
+
+    <!-- String table of one language -->
+    <DataTemplate DataType="vm:ResStringsDetail">
+      <DockPanel Margin="8">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6" IsVisible="{Binding CanEdit}">
+          <Button Content="{l:T Res_AddString}" Command="{Binding AddRowCommand}" />
+          <Button Content="{l:T Res_RemoveString}" Command="{Binding RemoveRowCommand}" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Error}" Foreground="#E05050" Margin="0,6,0,0" TextWrapping="Wrap" />
+        <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" IsReadOnly="{Binding IsReadOnly}"
+                  AutoGenerateColumns="False" GridLinesVisibility="Horizontal" HeadersVisibility="Column" CanUserSortColumns="False">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="90" />
+            <DataGridTextColumn Header="{l:T Res_Text}" Binding="{Binding Text}" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- VERSIONINFO -->
+    <DataTemplate DataType="vm:ResVersionDetail">
+      <DockPanel Margin="12,8">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,220" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,10">
+          <Grid.Styles>
+            <Style Selector="TextBlock">
+              <Setter Property="VerticalAlignment" Value="Center" />
+              <Setter Property="Margin" Value="0,0,12,0" />
+            </Style>
+            <Style Selector="TextBox">
+              <Setter Property="Margin" Value="0,2" />
+            </Style>
+          </Grid.Styles>
+          <TextBlock Text="{l:T Res_FileVersion}" />
+          <TextBox Grid.Column="1" Text="{Binding FileVersion}" IsReadOnly="{Binding IsReadOnly}" Watermark="1.0.0.0" />
+          <TextBlock Grid.Row="1" Text="{l:T Res_ProductVersion}" />
+          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ProductVersion}" IsReadOnly="{Binding IsReadOnly}" Watermark="1.0.0.0" />
+          <TextBlock Grid.Row="2" Text="{l:T Res_TableKey}" />
+          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding TableKey}" IsReadOnly="{Binding IsReadOnly}" Watermark="040904B0"
+                   ToolTip.Tip="{l:T Res_TableKeyTip}" />
+        </Grid>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6" IsVisible="{Binding CanEdit}">
+          <Button Content="{l:T Res_AddField}" Command="{Binding AddValueCommand}" />
+          <Button Content="{l:T Res_RemoveField}" Command="{Binding RemoveValueCommand}" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Error}" Foreground="#E05050" Margin="0,6,0,0" TextWrapping="Wrap" />
+        <DataGrid ItemsSource="{Binding Values}" SelectedItem="{Binding SelectedValue}" IsReadOnly="{Binding IsReadOnly}"
+                  AutoGenerateColumns="False" GridLinesVisibility="Horizontal" HeadersVisibility="Column" CanUserSortColumns="False">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="{l:T Res_Field}" Binding="{Binding Key}" Width="200" />
+            <DataGridTextColumn Header="{l:T Res_Value}" Binding="{Binding Value}" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- Manifest, HTML, text in RCDATA -->
+    <DataTemplate DataType="vm:ResTextDetail">
+      <TextBox Text="{Binding Text}" IsReadOnly="{Binding IsReadOnly}" AcceptsReturn="True" AcceptsTab="True"
+               TextWrapping="NoWrap" FontFamily="Menlo, Consolas, DejaVu Sans Mono, monospace" Margin="8"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top" />
+    </DataTemplate>
+
+    <!-- Anything else -->
+    <DataTemplate DataType="vm:ResHexDetail">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto">
+        <SelectableTextBlock Text="{Binding Text}" Margin="12,8" FontFamily="Menlo, Consolas, DejaVu Sans Mono, monospace"
+                             FontSize="{DynamicResource UiFontSizeSmall}" />
+      </ScrollViewer>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <v:ResourceBar Summary="{Binding SummaryText}" />
+
+    <!-- Actions -->
+    <Border Grid.Row="1" Padding="8,5" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <StackPanel Orientation="Horizontal" Spacing="6" Classes="toolbar">
+        <Button Content="{l:T Res_Add}" IsEnabled="{Binding CanEdit}">
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{l:T Res_AddIcon}" Command="{Binding AddCommand}" CommandParameter="icon" />
+              <MenuItem Header="{l:T Res_AddCursor}" Command="{Binding AddCommand}" CommandParameter="cursor" />
+              <MenuItem Header="{l:T Res_AddBitmap}" Command="{Binding AddCommand}" CommandParameter="bitmap" />
+              <MenuItem Header="{l:T Res_AddVersion}" Command="{Binding AddCommand}" CommandParameter="version" />
+              <MenuItem Header="{l:T Res_AddManifest}" Command="{Binding AddCommand}" CommandParameter="manifest" />
+              <MenuItem Header="{l:T Res_AddStrings}" Command="{Binding AddCommand}" CommandParameter="strings" />
+              <MenuItem Header="{l:T Res_AddFile}" Command="{Binding AddCommand}" CommandParameter="file" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button Content="{l:T Res_Replace}" Command="{Binding ReplaceSelectedCommand}" />
+        <Button Content="{l:T Res_ExportButton}" Command="{Binding ExportSelectedCommand}" />
+        <Button Content="{l:T Res_Rename}" Command="{Binding RenameSelectedCommand}" />
+        <Button Content="{l:T Res_Remove}" Command="{Binding RemoveSelectedCommand}" />
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="260,4,*">
+      <TreeView x:Name="Tree" ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedNode}">
+        <TreeView.DataTemplates>
+          <TreeDataTemplate DataType="vm:ResTypeNodeViewModel" ItemsSource="{Binding Entries}">
+            <TextBlock Text="{Binding Header}" FontWeight="SemiBold" />
+          </TreeDataTemplate>
+          <DataTemplate DataType="vm:ResEntryViewModel">
+            <TextBlock Text="{Binding Header}" />
+          </DataTemplate>
+        </TreeView.DataTemplates>
+      </TreeView>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <ContentControl Grid.Column="2" Content="{Binding Detail}"
+                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    </Grid>
+
+    <TextBlock Grid.Row="3" Text="{Binding Message}" Margin="12,4" TextWrapping="Wrap" Opacity="0.85"
+               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+  </Grid>
+</UserControl>

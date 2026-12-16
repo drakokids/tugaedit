@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:v="using:TugaEdit.App.Views"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.GodotResView"
+             x:DataType="vm:GodotResTabViewModel">
+  <UserControl.Styles>
+    <Style Selector="TreeView#Tree TreeViewItem" x:DataType="vm:GodotNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <v:ResourceBar Summary="{Binding SummaryText}" />
+
+    <TextBlock Grid.Row="1" Text="{Binding ErrorText}" IsVisible="{Binding HasError}" Margin="12,6"
+               Foreground="#E05050" TextWrapping="Wrap" />
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+      <TreeView x:Name="Tree" ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}">
+        <TreeView.ItemTemplate>
+          <TreeDataTemplate DataType="vm:GodotNodeViewModel" ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+              <SelectableTextBlock Text="{Binding Value}" Opacity="0.8" FontFamily="Menlo, Consolas, DejaVu Sans Mono, monospace"
+                                   FontSize="{DynamicResource UiFontSizeSmall}" />
+            </StackPanel>
+          </TreeDataTemplate>
+        </TreeView.ItemTemplate>
+      </TreeView>
+
+      <!-- Image resources stored in the file -->
+      <ScrollViewer Grid.Column="1" IsVisible="{Binding HasImages}" MaxWidth="300"
+                    BorderThickness="1,0,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <ItemsControl ItemsSource="{Binding Images}" Margin="12">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ResImageViewModel">
+              <StackPanel Spacing="4" Margin="0,0,0,12">
+                <Border Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="4" CornerRadius="4" HorizontalAlignment="Left">
+                  <Image Source="{Binding Bitmap}" Width="{Binding DisplayWidth}" Height="{Binding DisplayHeight}" Stretch="Uniform" />
+                </Border>
+                <TextBlock Text="{Binding Details}" FontSize="{DynamicResource UiFontSizeTiny}" Opacity="0.7" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

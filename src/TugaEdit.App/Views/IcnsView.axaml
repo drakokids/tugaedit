@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:v="using:TugaEdit.App.Views"
+             xmlns:res="using:TugaEdit.Core.Resources"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.IcnsView"
+             x:DataType="vm:IcnsTabViewModel">
+  <UserControl.Styles>
+    <Style Selector="ListBox#Gallery ListBoxItem">
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="Margin" Value="4" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="VerticalContentAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="StackPanel.toolbar > Button">
+      <Setter Property="Padding" Value="10,3" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <v:ResourceBar Summary="{Binding SummaryText}" />
+
+    <Border Grid.Row="1" Padding="8,5" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <StackPanel Orientation="Horizontal" Spacing="6" Classes="toolbar">
+        <Button Content="{l:T Icns_Generate}" Command="{Binding GenerateAllCommand}" IsEnabled="{Binding CanEdit}"
+                ToolTip.Tip="{l:T Icns_GenerateTip}" />
+        <Button Content="{l:T Icns_AddSize}" IsEnabled="{Binding CanEdit}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <ItemsControl ItemsSource="{Binding MissingTypes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="res:IcnsType">
+                    <Button Content="{Binding Label}" HorizontalAlignment="Stretch" Background="Transparent"
+                            Command="{Binding $parent[UserControl].((vm:IcnsTabViewModel)DataContext).AddSizeCommand}"
+                            CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button Content="{l:T Res_Replace}" Command="{Binding ReplaceSelectedCommand}" />
+        <Button Content="{l:T Icns_ExportPng}" Command="{Binding ExportSelectedCommand}" />
+        <Button Content="{l:T Res_Remove}" Command="{Binding RemoveSelectedCommand}" />
+      </StackPanel>
+    </Border>
+
+    <ListBox x:Name="Gallery" Grid.Row="2" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"
+             Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="8">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:IcnsItemViewModel">
+          <StackPanel Spacing="4">
+            <Border Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="4" CornerRadius="4"
+                    HorizontalAlignment="Center">
+              <Panel Width="{Binding DisplaySize}" Height="{Binding DisplaySize}">
+                <Image Source="{Binding Bitmap}" Stretch="Uniform" />
+              </Panel>
+            </Border>
+            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Details}" FontSize="{DynamicResource UiFontSizeTiny}" Opacity="0.7" HorizontalAlignment="Center" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <TextBlock Grid.Row="3" Text="{Binding Message}" Margin="12,4" TextWrapping="Wrap" Opacity="0.85"
+               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+  </Grid>
+</UserControl>
