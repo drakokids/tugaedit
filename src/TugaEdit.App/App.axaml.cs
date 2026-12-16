@@ -72,6 +72,7 @@ public partial class App : Application
         services.AddSingleton<IRecentFilesRepository, RecentFilesRepository>();
         services.AddSingleton<IFileHistoryRepository, FileHistoryRepository>();
         services.AddSingleton<IDbSecretsRepository, DbSecretsRepository>();
+        services.AddSingleton<IApiStore, ApiStore>();
         services.AddSingleton<SettingsService>();
 
         // Editor / files

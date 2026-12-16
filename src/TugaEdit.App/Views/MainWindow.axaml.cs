@@ -252,6 +252,14 @@ public partial class MainWindow : Window
         else if (node.IsConnection) _vm.NewDbQueryCommand.Execute(node);
     }
 
+    /// <summary>A single click on a request opens it (or goes to its tab).</summary>
+    private void OnApiTreeSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_vm is null || sender is not TreeView tree || tree.SelectedItem is not ApiNodeViewModel { IsRequest: true } node) return;
+        _vm.OpenApiRequestCommand.Execute(node);
+        tree.SelectedItem = null;
+    }
+
     private void RebuildRunMenus()
     {
         if (_vm is not { } vm) return;

@@ -9,6 +9,7 @@ The narrow column on the left picks what the sidebar shows:
 | Branch | Commit (Git) — see [git.md](git.md) |
 | Book | Docs — the project's links |
 | Cylinder | Database — see [database.md](database.md) |
+| API | API requests — see [api.md](api.md) |
 
 Each project remembers its page, also after reopening the app.
 

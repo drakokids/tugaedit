@@ -53,6 +53,7 @@ public sealed partial class MainWindowViewModel
         MakeTargetsChanged?.Invoke(this, EventArgs.Empty);
         RebuildDocs();
         RebuildDatabases();
+        RebuildApi();
     }
 
     private void NotifyRunCommands()
@@ -122,6 +123,8 @@ public sealed partial class MainWindowViewModel
             await SaveTabAsync(tab, tab.FilePath);
         foreach (var tab in Tabs.OfType<ResourceTabViewModel>().Where(t => t is { IsDirty: true, CanEdit: true, FilePath: not null }).ToList())
             await SaveResourceTabAsync(tab, tab.FilePath);
+        foreach (var tab in Tabs.OfType<ApiRequestTabViewModel>().Where(t => t is { IsDirty: true, IsNew: false }).ToList())
+            await tab.SaveAsync();
     }
 
     /// <summary>

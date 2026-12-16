@@ -56,6 +56,25 @@ internal static class Migrator
         );
         CREATE INDEX ix_db_query_history ON db_query_history(project, connection, id DESC);
         """,
+
+        // v4: the API page — secrets and each request's own values, per project + environment
+        """
+        CREATE TABLE api_secrets (
+            project     TEXT NOT NULL,
+            environment TEXT NOT NULL,
+            name        TEXT NOT NULL,   -- login | hmac | var:<name>
+            value       TEXT NOT NULL,
+            PRIMARY KEY (project, environment, name)
+        );
+
+        CREATE TABLE api_values (
+            project     TEXT NOT NULL,
+            environment TEXT NOT NULL,
+            key         TEXT NOT NULL,   -- collection|METHOD url
+            json        TEXT NOT NULL,
+            PRIMARY KEY (project, environment, key)
+        );
+        """,
     ];
 
     public static int LatestVersion => Steps.Length;

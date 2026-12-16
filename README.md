@@ -67,7 +67,7 @@ Próximas funcionalidades e estado: ver [PLAN.md](PLAN.md).
   (sem valores das variáveis) e oferece pôr `project.json` no `.gitignore`.
 - Menu **Make** com os targets dos `Makefile`/`*.mk` do projeto (descrições `## …`, agrupados por prefixo); atualiza
   sozinho quando o Makefile muda. Manual: [docs/manual/pt/run.md](docs/manual/pt/run.md).
-- **Barra de atividade** à esquerda com as páginas *Pasta* (explorador), *Commit*, *Docs* e *Base de dados*
+- **Barra de atividade** à esquerda com as páginas *Pasta* (explorador), *Commit*, *Docs*, *Base de dados* e *Chamadas API*
   (cada projeto lembra a sua). Em **Docs** ficam os links do projeto (`.tugaedit/project.json`), em grupos:
   documentação (copiar, pré-visualizar no painel, abrir no browser), pastas (mostrar no explorador, abrir no
   sistema) e URLs da app em teste (pré-visualizar, que dá para pôr em ecrã inteiro, ou abrir no browser).
@@ -95,6 +95,13 @@ Próximas funcionalidades e estado: ver [PLAN.md](PLAN.md).
   cancelar, histórico, grelha de resultados com limite de linhas, copiar como CSV/JSON, linhas afetadas e tempo.
   Pede confirmação antes de `DELETE`/`UPDATE` sem `WHERE`, `DROP` e `TRUNCATE`.
   Manual: [docs/manual/pt/database.md](docs/manual/pt/database.md).
+- **Chamadas API** (estilo Postman): pedidos em coleções Postman em `.tugaedit/api/` (partilháveis por git),
+  ambientes configuráveis (Local / Testes / Produção por omissão; cor, variáveis `{{nome}}`, ambiente *protegido*
+  que pede confirmação antes de POST/PUT/PATCH/DELETE), login automático com token renovado em 401 (URL, corpo e
+  campo do token configuráveis), assinatura HMAC-SHA256 por cabeçalho, pré-visualização do pedido, resposta com
+  JSON formatado, cabeçalhos e pedido enviado, valores pessoais por ambiente, copiar como cURL e importar
+  Swagger/OpenAPI (JSON ou YAML). Passwords, segredos e variáveis secretas ficam na base de dados local da app.
+  Manual: [docs/manual/pt/api.md](docs/manual/pt/api.md).
 
 ## Configuração do editor
 Na primeira execução os ficheiros por omissão são copiados para a pasta `config/` dos dados da app

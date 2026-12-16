@@ -9,6 +9,7 @@ A coluna estreita à esquerda escolhe o que a barra lateral mostra:
 | Ramo | Commit (Git) — ver [git.md](git.md) |
 | Livro | Docs — links do projeto |
 | Cilindro | Base de dados — ver [database.md](database.md) |
+| API | Chamadas API — ver [api.md](api.md) |
 
 Cada projeto lembra a página em que estava, também depois de reabrir a app.
 

@@ -212,4 +212,78 @@ public sealed class ScreenshotTests
         Shot("godot.png");
         window.Close();
     }
+
+    [AvaloniaFact]
+    public async Task Api_screens()
+    {
+        if (TestAppBuilder.ScreenshotDir is not { } dir) return;
+        Directory.CreateDirectory(dir);
+
+        var env = new TestEnvironment();
+        using var _ = env;
+        var root = env.CreateFolder("shop");
+        var vm = await env.CreateViewModelAsync();
+        await vm.OpenFolderAsync(root);
+        await vm.ActiveProject.RunConfigLoading;
+        vm.SidebarMode = SidebarMode.Api;
+        var window = new MainWindow { DataContext = vm, Width = 1400, Height = 850 };
+        window.Show();
+
+        void Shot(string name)
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.CaptureRenderedFrame()?.Save(Path.Combine(dir, name));
+        }
+
+        env.Dialogs.OpenFileAnswer = env.CreateFile("spec.json", """
+            { "openapi": "3.0.0", "info": { "title": "Shop API" },
+              "components": { "securitySchemes": { "jwt": { "type": "http", "scheme": "bearer" } } },
+              "security": [ { "jwt": [] } ],
+              "paths": {
+                "/products": { "get": { "tags": ["products"], "summary": "List products", "parameters": [ { "name": "page", "in": "query" } ] },
+                               "post": { "tags": ["products"], "summary": "Create product",
+                                         "requestBody": { "content": { "application/json": { "schema": { "type": "object",
+                                           "properties": { "name": { "type": "string" }, "price": { "type": "number" } } } } } } } },
+                "/products/{id}": { "delete": { "tags": ["products"], "summary": "Delete product" } },
+                "/orders": { "get": { "tags": ["orders"], "summary": "List orders" } } } }
+            """);
+        env.Dialogs.TextAnswers.Enqueue("shop");
+        await vm.ImportSwaggerFileCommand.ExecuteAsync(null);
+        await vm.ActiveProject.RunConfigLoading;
+        await Task.Delay(100);
+        Shot("api-empty.png");
+        var settingsCopy = vm.ActiveProject.Config!.Api!.Clone();
+        settingsCopy.Environments[0].Variables.Single(v => v.Name == "shop").Value = "https://shop.local.test";
+        await vm.SaveApiSettingsAsync(root, settingsCopy);
+        await vm.ActiveProject.RunConfigLoading;
+
+        env.Http.Handler = _ =>
+        {
+            var r = FakeHttp.Json("{\"id\":42,\"name\":\"Chair\",\"price\":49.9,\"tags\":[\"wood\",\"home\"]}", System.Net.HttpStatusCode.Created);
+            r.Headers.Add("X-Request-Id", "abc-123");
+            return r;
+        };
+        vm.ApiTree[0].IsExpanded = true;
+        vm.OpenApiRequestCommand.Execute(vm.ApiTree[0].Children.First(c => c.Method == "POST"));
+        var tab = (ApiRequestTabViewModel)vm.ActiveTab!;
+        tab.Bearer = false;
+        tab.SelectedSection = ApiRequestTabViewModel.SectionBody;
+        await tab.SendCommand.ExecuteAsync(null);
+        await Task.Delay(200);
+        Shot("api-request.png");
+
+        tab.SelectedSection = ApiRequestTabViewModel.SectionPreview;
+        tab.SelectedResponseSection = 1;
+        await tab.RefreshPreviewAsync();
+        await Task.Delay(200);
+        Shot("api-preview.png");
+
+        await vm.OpenApiSettingsCommand.ExecuteAsync(null);
+        var settings = (ApiSettingsTabViewModel)vm.ActiveTab!;
+        settings.Environments[0].Variables.Add(new ApiVarRow { Name = "key", Value = "secret", Secret = true });
+        settings.Environments[0].LoginUrl = "{{shop}}/login";
+        await Task.Delay(200);
+        Shot("api-settings.png");
+        window.Close();
+    }
 }

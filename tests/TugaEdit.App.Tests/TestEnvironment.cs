@@ -35,13 +35,16 @@ public sealed class TestEnvironment : IDisposable
         fileTypes.Load(Path.Combine(AppPaths.DefaultConfigDirectory, "file-types.json"), EditorConfig.TextExtensions);
 
         var vm = new MainWindowViewModel(Dialogs, new RecentFilesRepository(db), new FileHistoryRepository(db),
-            Settings, fileTypes, EditorConfig, Server, new DbSecretsRepository(db), Lsp);
+            Settings, fileTypes, EditorConfig, Server, new DbSecretsRepository(db), Lsp, new ApiStore(db), _ => new HttpClient(Http, false));
         await vm.Initialization;
         _viewModels.Add(vm);
         return vm;
     }
 
     private readonly List<MainWindowViewModel> _viewModels = [];
+
+    /// <summary>What the API page's requests reach (no network in tests).</summary>
+    public FakeHttp Http { get; } = new();
 
     /// <summary>Language servers for the view model (tests give one with in-process fake servers); none by default.</summary>
     public TugaEdit.Core.Lsp.LspManager? Lsp { get; set; }
@@ -57,7 +60,7 @@ public sealed class TestEnvironment : IDisposable
         var fileTypes = new FileTypeRegistry();
         fileTypes.Load(Path.Combine(AppPaths.DefaultConfigDirectory, "file-types.json"), EditorConfig.TextExtensions);
         var vm = new MainWindowViewModel(Dialogs, new RecentFilesRepository(db), new FileHistoryRepository(db),
-            Settings, fileTypes, EditorConfig, Server, new DbSecretsRepository(db));
+            Settings, fileTypes, EditorConfig, Server, new DbSecretsRepository(db), null, new ApiStore(db), _ => new HttpClient(Http, false));
         await vm.Initialization;
         return vm;
     }
@@ -138,7 +141,12 @@ public sealed class FakeDialogs : IDialogService
     }
 
     public string? TextAnswer { get; set; }
-    public Task<string?> AskTextAsync(string title, string prompt, string initial = "") => Task.FromResult(TextAnswer);
+
+    /// <summary>Answers for questions asked one after the other (then <see cref="TextAnswer"/>).</summary>
+    public Queue<string?> TextAnswers { get; } = new();
+
+    public Task<string?> AskTextAsync(string title, string prompt, string initial = "") =>
+        Task.FromResult(TextAnswers.Count > 0 ? TextAnswers.Dequeue() : TextAnswer);
 
     public FindInFilesViewModel? FindInFiles { get; private set; }
     public void ShowFindInFiles(FindInFilesViewModel viewModel) => FindInFiles = viewModel;
@@ -181,4 +189,30 @@ public sealed class FakeDialogs : IDialogService
     public Task<string?> PickApplicationAsync(string title) => Task.FromResult<string?>(null);
     public Task ShowSettingsAsync(SettingsViewModel viewModel) => Task.CompletedTask;
     public Task ShowAboutAsync() => Task.CompletedTask;
+}
+
+/// <summary>An HTTP server in memory: answers with <see cref="Handler"/> and remembers what it got.</summary>
+public sealed class FakeHttp : HttpMessageHandler
+{
+    public sealed record Received(string Method, string Url, Dictionary<string, string> Headers, string Body);
+
+    public List<Received> Requests { get; } = [];
+
+    /// <summary>The answer for a request (default: 200 with {"ok": true}).</summary>
+    public Func<Received, HttpResponseMessage>? Handler { get; set; }
+
+    public static HttpResponseMessage Json(string json, System.Net.HttpStatusCode status = System.Net.HttpStatusCode.OK) =>
+        new(status) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") };
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var headers = request.Headers.Concat(request.Content?.Headers ?? Enumerable.Empty<KeyValuePair<string, IEnumerable<string>>>())
+            .ToDictionary(h => h.Key, h => string.Join(", ", h.Value), StringComparer.OrdinalIgnoreCase);
+        var body = request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
+        var received = new Received(request.Method.Method, request.RequestUri!.ToString(), headers, body);
+        Requests.Add(received);
+        var response = Handler?.Invoke(received) ?? Json("{\"ok\": true}");
+        response.RequestMessage ??= request;
+        return response;
+    }
 }

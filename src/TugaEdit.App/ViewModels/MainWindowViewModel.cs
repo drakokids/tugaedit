@@ -47,9 +47,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         EditorConfigService editorConfig,
         WebPreviewServer previewServer,
         IDbSecretsRepository? dbSecrets = null,
-        LspManager? lsp = null)
+        LspManager? lsp = null,
+        IApiStore? apiStore = null,
+        Func<bool, HttpClient>? httpClients = null)
     {
         _dbSecrets = dbSecrets;
+        _apiStore = apiStore;
+        _httpClients = httpClients ?? TugaEdit.Core.Api.ApiSender.DefaultClients();
+        ApiSender = new TugaEdit.Core.Api.ApiSender(_httpClients);
         _dialogs = dialogs;
         _recentFiles = recentFiles;
         _history = history;
@@ -264,6 +269,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             ActiveFile = p.ActiveTab is { IsPreview: false, IsSnapshot: false } active ? active.FilePath : null,
             RunProfile = p.PreferredProfile,
             SidebarMode = p.SidebarMode.ToString(),
+            ApiEnvironment = p.ApiEnvironment,
         }).ToList();
         var activeIndex = Math.Max(0, withFolder.IndexOf(ActiveProject));
 
@@ -294,6 +300,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             var project = AddProject(s.Root);
             project.PreferredProfile = s.RunProfile;
             if (Enum.TryParse<SidebarMode>(s.SidebarMode, out var mode)) project.SidebarMode = mode;
+            project.ApiEnvironment = s.ApiEnvironment;
             return project;
         }).ToList();
         SwitchTo(projects[Math.Clamp(Settings.ActiveProject, 0, projects.Count - 1)]);
@@ -739,13 +746,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    private bool CanSave => ActiveTab is EditorTabViewModel { IsPreview: false } or ResourceTabViewModel { SupportsEditing: true };
+    private bool CanSave => ActiveTab is EditorTabViewModel { IsPreview: false } or ResourceTabViewModel { SupportsEditing: true } or ISelfSavingTab;
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task Save()
     {
         if (ActiveTab is EditorTabViewModel tab) await SaveTabAsync(tab, tab.FilePath);
         else if (ActiveTab is ResourceTabViewModel resource) await SaveResourceTabAsync(resource, resource.FilePath);
+        else if (ActiveTab is ISelfSavingTab own) await own.SaveAsync();
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]
@@ -753,6 +761,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         if (ActiveTab is EditorTabViewModel tab) await SaveTabAsync(tab, null);
         else if (ActiveTab is ResourceTabViewModel resource) await SaveResourceTabAsync(resource, null);
+        else if (ActiveTab is ApiRequestTabViewModel api) api.SaveAsCommand.Execute(null);
+        else if (ActiveTab is ISelfSavingTab own) await own.SaveAsync();
     }
 
     /// <summary>Writes a .res / .icns tab. True when the file was written.</summary>
@@ -785,7 +795,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     /// <summary>A tab with changes that are not on disk.</summary>
     private static bool HasUnsavedChanges(TabViewModel tab) =>
-        tab is EditorTabViewModel { IsDirty: true } or ResourceTabViewModel { IsDirty: true };
+        tab is EditorTabViewModel { IsDirty: true } or ResourceTabViewModel { IsDirty: true } or ISelfSavingTab { IsDirty: true };
 
     /// <returns>True when the file was written.</returns>
     private async Task<bool> SaveTabAsync(EditorTabViewModel tab, string? path)
@@ -858,9 +868,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         ActiveTab = tab;
         return await _dialogs.AskSaveChangesAsync(tab.Title) switch
         {
-            SaveChoice.Save => tab is ResourceTabViewModel resource
-                ? await SaveResourceTabAsync(resource, resource.FilePath)
-                : await SaveTabAsync((EditorTabViewModel)tab, tab.FilePath),
+            SaveChoice.Save => tab switch
+            {
+                ResourceTabViewModel resource => await SaveResourceTabAsync(resource, resource.FilePath),
+                ISelfSavingTab own => await own.SaveAsync(),
+                _ => await SaveTabAsync((EditorTabViewModel)tab, tab.FilePath),
+            },
             SaveChoice.DontSave => true,
             _ => false,
         };

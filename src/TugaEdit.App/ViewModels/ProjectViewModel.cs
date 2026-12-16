@@ -102,6 +102,10 @@ public sealed partial class ProjectViewModel : ViewModelBase, IDisposable
     /// <summary>Page shown in the sidebar for this project.</summary>
     public SidebarMode SidebarMode { get; set; } = SidebarMode.Folder;
 
+    /// <summary>Environment chosen on the API page (its name; the first one when not found).</summary>
+    [ObservableProperty]
+    private string? _apiEnvironment;
+
     /// <summary>Profile name to select once loaded (remembered between sessions).</summary>
     public string? PreferredProfile { get; set; }
 
@@ -227,4 +231,5 @@ public enum SidebarMode
     Commit,
     Docs,
     Database,
+    Api,
 }

@@ -5,7 +5,7 @@ using TugaEdit.Core.Projects;
 
 namespace TugaEdit.App.ViewModels;
 
-/// <summary>Sidebar pages (activity bar: Folder, Commit, Docs, Database) and the Docs page's links.</summary>
+/// <summary>Sidebar pages (activity bar: Folder, Commit, Docs, Database, API) and the Docs page's links.</summary>
 public sealed partial class MainWindowViewModel
 {
     // ---- activity bar
@@ -27,6 +27,7 @@ public sealed partial class MainWindowViewModel
     public bool IsCommitMode => SidebarMode == SidebarMode.Commit;
     public bool IsDocsMode => SidebarMode == SidebarMode.Docs;
     public bool IsDatabaseMode => SidebarMode == SidebarMode.Database;
+    public bool IsApiMode => SidebarMode == SidebarMode.Api;
 
     private void NotifySidebarMode()
     {
@@ -35,6 +36,7 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(IsCommitMode));
         OnPropertyChanged(nameof(IsDocsMode));
         OnPropertyChanged(nameof(IsDatabaseMode));
+        OnPropertyChanged(nameof(IsApiMode));
         OnGitFolderChanged();
     }
 

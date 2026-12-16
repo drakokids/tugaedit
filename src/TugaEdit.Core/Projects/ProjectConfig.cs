@@ -87,7 +87,7 @@ public sealed class ProjectLink
 }
 
 /// <summary>
-/// Per-project settings in <c>.tugaedit/project.json</c>: run/build profiles, links and databases. Unknown sections are kept as they are when saving. Never holds secrets (passwords
+/// Per-project settings in <c>.tugaedit/project.json</c>: run/build profiles, links, databases and the API page. Unknown sections are kept as they are when saving. Never holds secrets (passwords
 /// live in the app's own database), so a team may commit it; the app also writes
 /// <c>project.example.json</c> (values of environment variables blanked) to start from.
 /// </summary>
@@ -104,6 +104,9 @@ public sealed class ProjectConfig
 
     /// <summary>Databases of the Database page (no passwords: those stay in the app's database).</summary>
     public List<TugaEdit.Core.Database.DbConnectionInfo> Databases { get; set; } = [];
+
+    /// <summary>The API page: environments, login, collections folder (secrets stay in the app's database).</summary>
+    public TugaEdit.Core.Api.ApiSettings? Api { get; set; }
 
     /// <summary>Sections this version doesn't know (kept on save).</summary>
     [JsonExtensionData]
@@ -143,6 +146,7 @@ public sealed class ProjectConfig
             }).ToList(),
             Links = Links,
             Databases = Databases,
+            Api = Api,
             Extra = Extra,
         };
         var node = JsonSerializer.SerializeToNode(example, Options)!.AsObject();

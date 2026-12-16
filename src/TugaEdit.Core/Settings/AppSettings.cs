@@ -74,6 +74,9 @@ public sealed class ProjectState
     /// <summary>Build/run profile chosen in the toolbar.</summary>
     public string? RunProfile { get; set; }
 
-    /// <summary>Sidebar page: folder, commit, docs or database.</summary>
+    /// <summary>Sidebar page: folder, commit, docs, database or api.</summary>
     public string? SidebarMode { get; set; }
+
+    /// <summary>Environment chosen on the API page.</summary>
+    public string? ApiEnvironment { get; set; }
 }

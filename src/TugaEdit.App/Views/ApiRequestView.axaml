@@ -1,0 +1,228 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:l="using:TugaEdit.App.Localization"
+             xmlns:ae="using:AvaloniaEdit"
+             x:Class="TugaEdit.App.Views.ApiRequestView"
+             x:DataType="vm:ApiRequestTabViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.badge">
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeTiny}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="#D13438" />
+    </Style>
+    <Style Selector="TabControl.sections TabItem">
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeSmall}" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="10,2" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,4,*">
+    <!-- Name, where it is saved, environment, token, save -->
+    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" Margin="8,6,8,2">
+      <TextBox x:Name="NameBox" Width="260" Text="{Binding Name}" PlaceholderText="{l:T Api_NameWatermark}" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Text="{Binding LocationText}" Opacity="0.6" VerticalAlignment="Center" Margin="10,0,0,0"
+                 FontSize="{DynamicResource UiFontSizeSmall}" TextTrimming="CharacterEllipsis" />
+      <Border Grid.Column="2" Background="#5B5FA8" CornerRadius="3" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center"
+              IsVisible="{Binding UsesPersonalValues}" ToolTip.Tip="{l:T Api_PersonalTip}">
+        <TextBlock Classes="badge" Text="{l:T Api_PersonalBadge}" />
+      </Border>
+      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="8,0">
+        <Border Width="10" Height="10" CornerRadius="5" Background="{Binding EnvironmentBrush}" VerticalAlignment="Center" />
+        <ComboBox x:Name="EnvironmentBox" ItemsSource="{Binding Environments}" SelectedItem="{Binding Environment}" MinWidth="120"
+                  ToolTip.Tip="{l:T Api_EnvironmentTip}" />
+      </StackPanel>
+      <Button x:Name="TokenButton" Grid.Column="5" Classes="tool" IsVisible="{Binding HasToken}" Command="{Binding ForgetTokenCommand}"
+              ToolTip.Tip="{l:T Api_TokenTip}">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Ellipse Width="8" Height="8" Fill="#2EA043" VerticalAlignment="Center" />
+          <TextBlock Text="token" FontSize="{DynamicResource UiFontSizeSmall}" />
+        </StackPanel>
+      </Button>
+      <Button x:Name="SaveButton" Grid.Column="6" Classes="tool" Content="{l:T Api_Save}" Command="{Binding SaveCommand}"
+              ToolTip.Tip="{l:T Api_SaveTip}" />
+      <Button x:Name="MoreButton" Grid.Column="7" Classes="tool" Content="⋯" Padding="8,5" ToolTip.Tip="{l:T Api_More}">
+        <Button.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuItem Header="{l:T Api_SaveAs}" Command="{Binding SaveAsCommand}" />
+            <MenuItem Header="{l:T Api_SaveValues}" Command="{Binding SavePersonalValuesCommand}" IsEnabled="{Binding CanSavePersonalValues}" />
+            <MenuItem Header="{l:T Api_ClearValues}" Command="{Binding ClearPersonalValuesCommand}" IsEnabled="{Binding UsesPersonalValues}" />
+            <MenuItem Header="{l:T Api_Revert}" Command="{Binding RevertCommand}" IsEnabled="{Binding !IsNew}" />
+            <Separator />
+            <MenuItem Header="{l:T Api_CopyCurl}" Command="{Binding CopyCurlCommand}" />
+            <Separator />
+            <MenuItem Header="{l:T Api_Delete}" Command="{Binding DeleteCommand}" IsEnabled="{Binding !IsNew}" />
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+    </Grid>
+
+    <!-- Method, URL, Send -->
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="8,4,8,2">
+      <ComboBox x:Name="MethodBox" Width="110" ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" FontWeight="SemiBold"
+                Foreground="{Binding MethodBrush}" />
+      <TextBox x:Name="UrlBox" Grid.Column="1" Margin="4,0" Text="{Binding Url}" PlaceholderText="{l:T Api_UrlWatermark}"
+               ToolTip.Tip="{l:T Api_UrlTip}" />
+      <Panel Grid.Column="2">
+        <Button x:Name="SendButton" Command="{Binding SendCommand}" MinWidth="90" Background="{Binding EnvironmentBrush}" Foreground="White"
+                HorizontalContentAlignment="Center" IsVisible="{Binding !IsSending}" ToolTip.Tip="{l:T Api_SendTip}">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <PathIcon Width="10" Height="10" Foreground="White" Data="M2,21L23,12L2,3V10L17,12L2,14V21Z" IsVisible="{Binding !IsProtectedEnvironment}" />
+            <PathIcon Width="10" Height="10" Foreground="White" IsVisible="{Binding IsProtectedEnvironment}"
+                      Data="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1Z" />
+            <TextBlock Text="{l:T Api_Send}" FontWeight="SemiBold" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="CancelButton" Command="{Binding CancelCommand}" MinWidth="90" HorizontalContentAlignment="Center"
+                Content="{l:T Api_CancelSend}" IsVisible="{Binding IsSending}" />
+      </Panel>
+    </Grid>
+
+    <!-- Note -->
+    <TextBlock Grid.Row="2" x:Name="MessageText" HorizontalAlignment="Left" Text="{Binding Message}" Classes.error="{Binding MessageIsError}" Margin="10,2,10,0"
+               TextWrapping="Wrap" FontSize="{DynamicResource UiFontSizeSmall}" Opacity="0.85"
+               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <!-- Save as -->
+    <Border Grid.Row="3" x:Name="SavePanel" IsVisible="{Binding IsSavePanelOpen}" Margin="8,4" Padding="8,6" CornerRadius="4"
+            BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <WrapPanel Orientation="Horizontal">
+        <TextBlock Text="{l:T Api_SaveIn}" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <ComboBox x:Name="SaveTargetBox" ItemsSource="{Binding SaveTargets}" SelectedIndex="{Binding SaveTargetIndex}" MinWidth="180" Margin="0,0,8,0" />
+        <TextBox x:Name="NewCollectionBox" Text="{Binding NewCollectionName}" PlaceholderText="{l:T Api_CollectionName}" Width="200" Margin="0,0,8,0"
+                 IsVisible="{Binding IsNewCollectionTarget}" />
+        <TextBlock Text="{l:T Api_Name}" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <TextBox x:Name="SaveNameBox" Text="{Binding SaveName}" Width="220" Margin="0,0,8,0" />
+        <Button x:Name="ConfirmSaveButton" Content="{l:T Api_Save}" Command="{Binding ConfirmSaveCommand}" Classes="accent" Margin="0,0,4,0" />
+        <Button Content="{l:T Confirm_Cancel}" Command="{Binding CloseSavePanelCommand}" />
+      </WrapPanel>
+    </Border>
+
+    <!-- Request: parameters, headers, body, preview -->
+    <TabControl Grid.Row="4" x:Name="RequestSections" Classes="sections" SelectedIndex="{Binding SelectedSection}" Margin="4,2,4,0" Padding="0">
+      <TabItem Header="{Binding ParamsTabText}">
+        <DockPanel>
+          <Button DockPanel.Dock="Bottom" Classes="tool" Content="{l:T Api_AddParam}" Command="{Binding AddParamCommand}" HorizontalAlignment="Left" Margin="4" />
+          <ScrollViewer>
+            <ItemsControl x:Name="ParamsList" ItemsSource="{Binding Query}" Margin="4,4,4,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ApiKvRow">
+                  <Grid ColumnDefinitions="Auto,*,2*,Auto" Margin="0,1" ToolTip.Tip="{Binding Description}">
+                    <CheckBox IsChecked="{Binding Enabled}" MinWidth="0" Margin="0,0,4,0" />
+                    <TextBox Grid.Column="1" Text="{Binding Key}" PlaceholderText="{l:T Api_Key}" Margin="0,0,4,0" />
+                    <TextBox Grid.Column="2" Text="{Binding Value}" PlaceholderText="{l:T Api_Value}" />
+                    <Button Grid.Column="3" Classes="tool" Content="✕" Padding="7,2" Margin="2,0,0,0"
+                            Command="{Binding $parent[UserControl].((vm:ApiRequestTabViewModel)DataContext).RemoveRowCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="{Binding HeadersTabText}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="12" Margin="4">
+            <Button Classes="tool" Content="{l:T Api_AddHeader}" Command="{Binding AddHeaderCommand}" />
+            <CheckBox x:Name="BearerCheck" IsChecked="{Binding Bearer}" Content="{l:T Api_Bearer}" ToolTip.Tip="{l:T Api_BearerTip}" />
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl x:Name="HeadersList" ItemsSource="{Binding Headers}" Margin="4,4,4,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ApiKvRow">
+                  <Grid ColumnDefinitions="Auto,*,2*,Auto" Margin="0,1" ToolTip.Tip="{Binding Description}">
+                    <CheckBox IsChecked="{Binding Enabled}" MinWidth="0" Margin="0,0,4,0" />
+                    <TextBox Grid.Column="1" Text="{Binding Key}" PlaceholderText="{l:T Api_Key}" Margin="0,0,4,0" />
+                    <TextBox Grid.Column="2" Text="{Binding Value}" PlaceholderText="{l:T Api_Value}" />
+                    <Button Grid.Column="3" Classes="tool" Content="✕" Padding="7,2" Margin="2,0,0,0"
+                            Command="{Binding $parent[UserControl].((vm:ApiRequestTabViewModel)DataContext).RemoveRowCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="{l:T Api_Body}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="4,2">
+            <Button Classes="tool" Content="{l:T Api_FormatJson}" Command="{Binding FormatBodyCommand}" ToolTip.Tip="{l:T Api_FormatJsonTip}" />
+            <TextBlock Text="{l:T Api_BodyHint}" Opacity="0.5" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeTiny}" />
+          </StackPanel>
+          <ae:TextEditor x:Name="BodyEditor" ShowLineNumbers="True" WordWrap="False" />
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="{l:T Api_Preview}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Margin="6,4" Spacing="4">
+            <CheckBox IsChecked="{Binding ShowSecrets}" Content="{l:T Api_ShowSecrets}" />
+            <TextBlock Text="{Binding PreviewWarning}" Foreground="#D29922" TextWrapping="Wrap" FontSize="{DynamicResource UiFontSizeSmall}"
+                       IsVisible="{Binding PreviewWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto">
+            <SelectableTextBlock x:Name="PreviewText" Text="{Binding PreviewText}" Margin="8,4" />
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+
+    <GridSplitter Grid.Row="5" ResizeDirection="Rows" />
+
+    <!-- Response -->
+    <DockPanel Grid.Row="6">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" Margin="10,4,8,2">
+        <TextBlock Text="{l:T Api_Response}" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <Border Grid.Column="1" Background="{Binding StatusBrush}" CornerRadius="3" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center"
+                IsVisible="{Binding HasResult}">
+          <TextBlock x:Name="StatusText" Classes="badge" Text="{Binding StatusText}" />
+        </Border>
+        <TextBlock Grid.Column="2" Text="{Binding TimeText}" Opacity="0.7" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeSmall}" />
+        <TextBlock Grid.Column="3" Text="{Binding SizeText}" Opacity="0.7" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeSmall}" />
+        <TextBlock Grid.Column="4" Text="{Binding Note}" Opacity="0.7" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   FontSize="{DynamicResource UiFontSizeSmall}" ToolTip.Tip="{Binding Note}" />
+        <CheckBox Grid.Column="5" IsChecked="{Binding ShowFormatted}" Content="{l:T Api_Formatted}" IsVisible="{Binding CanFormat}" Margin="8,0" />
+        <Button Grid.Column="6" Classes="tool" Content="{l:T Api_Copy}" Command="{Binding CopyResponseCommand}" IsVisible="{Binding HasResponse}" />
+        <Button Grid.Column="7" Classes="tool" Content="{l:T Api_SaveResponse}" Command="{Binding SaveResponseCommand}" IsVisible="{Binding HasResponse}" />
+      </Grid>
+      <Panel>
+        <TextBlock Text="{l:T Api_NoResponseYet}" Opacity="0.5" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                   IsVisible="{Binding !HasResult}" />
+        <TabControl x:Name="ResponseSections" Classes="sections" SelectedIndex="{Binding SelectedResponseSection}" IsVisible="{Binding HasResult}"
+                    Margin="4,0" Padding="0">
+          <TabItem Header="{l:T Api_Body}">
+            <Panel>
+              <ae:TextEditor x:Name="ResponseEditor" IsReadOnly="True" ShowLineNumbers="True" WordWrap="False" IsVisible="{Binding HasResponse}" />
+              <SelectableTextBlock Text="{Binding ErrorText}" Foreground="#D13438" TextWrapping="Wrap" Margin="10,8" IsVisible="{Binding HasNoResponse}" />
+            </Panel>
+          </TabItem>
+          <TabItem Header="{Binding ResponseHeadersTabText}">
+            <ScrollViewer>
+              <ItemsControl ItemsSource="{Binding ResponseHeaders}" Margin="8,4">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ApiHeaderLine">
+                    <Grid ColumnDefinitions="220,*" Margin="0,1">
+                      <SelectableTextBlock Text="{Binding Name}" Foreground="#5B8FD9" TextWrapping="Wrap" FontSize="{DynamicResource UiFontSizeSmall}" />
+                      <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" FontSize="{DynamicResource UiFontSizeSmall}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="{l:T Api_Sent}">
+            <DockPanel>
+              <CheckBox DockPanel.Dock="Top" IsChecked="{Binding ShowSecrets}" Content="{l:T Api_ShowSecrets}" Margin="6,4" />
+              <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                <SelectableTextBlock x:Name="SentText" Text="{Binding SentText}" Margin="8,4" />
+              </ScrollViewer>
+            </DockPanel>
+          </TabItem>
+        </TabControl>
+      </Panel>
+    </DockPanel>
+  </Grid>
+</UserControl>

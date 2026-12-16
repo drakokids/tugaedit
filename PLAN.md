@@ -172,6 +172,20 @@ Marcar `[x]` à medida que se faz.
   `docs/manual/{pt,en}/resources.md`; testes `ResourceCoreTests` (incl. `.res` do Free Pascal e `.icns` do sistema,
   se existirem) e `ResourceTabTests`.
 
+## Chamadas API (estilo Postman) ✅
+- [x] Página **API** na barra de atividade: coleções Postman v2.x da pasta do projeto (`.tugaedit/api/`), filtro,
+      pastas, abrir/apagar; ambientes por projeto (secção `"api"` do `project.json`), escolhidos na página ou no separador.
+- [x] Separador de pedido: método, URL, parâmetros, cabeçalhos, Bearer, corpo (JSON, formatar com variáveis),
+      pré-visualização, enviar/cancelar, resposta (corpo formatado/cru, cabeçalhos, pedido enviado), copiar/gravar, cURL.
+- [x] Variáveis `{{nome}}` + automáticas; ambiente protegido pede confirmação; login configurável (URL, corpo, campo
+      do token) com token em memória renovado em 401; assinatura HMAC-SHA256 com cabeçalho configurável.
+- [x] Gravar na coleção (mantém scripts/exemplos), gravar como novo / coleção nova, valores pessoais por ambiente.
+- [x] Importar Swagger 2 / OpenAPI 3 (JSON ou YAML, por URL ou ficheiro) para uma coleção.
+- Feito: `Core/Api/*` (`ApiText`, `PostmanCollections`, `SwaggerImport`, `ApiSender`, `ApiSettings`), `IApiStore` +
+  `Data/ApiStore` (migração v4: `api_secrets`, `api_values`), `MainWindowViewModel.Api.cs`, `ApiRequestTabViewModel`,
+  `ApiSettingsTabViewModel`, vistas `ApiRequestView`/`ApiSettingsView`; manual `docs/manual/{pt,en}/api.md`;
+  testes `ApiCoreTests` e `ApiAppTests`. Baseado nas "Chamadas API" do DFMenu (ambientes deixam de ser fixos).
+
 ## Fase 8 — GUI de código em caixas (Go)
 - [ ] Vista em caixas: uma caixa por tipo/função/método (assinatura + corpo recolhido), agrupadas por
       tipo recetor; símbolos e intervalos vindos do LSP (`textDocument/documentSymbol` do gopls).
