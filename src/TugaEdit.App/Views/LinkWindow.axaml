@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TugaEdit.App.ViewModels"
+        xmlns:l="using:TugaEdit.App.Localization"
+        x:Class="TugaEdit.App.Views.LinkWindow"
+        x:DataType="vm:LinkEditViewModel"
+        Title="{l:T Docs_LinkTitle}"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="6">
+    <TextBlock Text="{l:T Docs_Target}" />
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBox x:Name="TargetBox" Text="{Binding Target}" Watermark="https://pkg.go.dev/…  ·  http://localhost:8080  ·  docs/" />
+      <Button Grid.Column="1" Content="{l:T Docs_Browse}" Margin="6,0,0,0" Click="OnBrowseClick" IsVisible="{Binding IsFolder}" />
+    </Grid>
+    <TextBlock Text="{l:T Docs_Kind}" Margin="0,6,0,0" />
+    <ComboBox ItemsSource="{Binding Kinds}" SelectedIndex="{Binding KindIndex}" HorizontalAlignment="Stretch" />
+    <TextBlock Text="{l:T Docs_Name}" Margin="0,6,0,0" />
+    <TextBox Text="{Binding Title}" Watermark="{l:T Docs_NameHint}" />
+    <TextBlock Text="{l:T Docs_Group}" Margin="0,6,0,0" />
+    <AutoCompleteBox Text="{Binding Group}" ItemsSource="{Binding Groups}" FilterMode="StartsWith" MinimumPrefixLength="0"
+                     Watermark="{l:T Docs_GroupHint}" />
+    <TextBlock Text="{Binding Error}" Foreground="#D13438" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+      <Button Content="{l:T Confirm_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Content="{l:T Settings_Save}" Command="{Binding SaveCommand}" Classes="accent" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

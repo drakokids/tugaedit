@@ -1,0 +1,151 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.GitPanel"
+             x:DataType="vm:GitViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.git">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.git PathIcon">
+      <Setter Property="Width" Value="13" />
+      <Setter Property="Height" Value="13" />
+    </Style>
+    <Style Selector="Border.change:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListLowBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <!-- git not installed / not a repository -->
+    <StackPanel Margin="12" Spacing="10" IsVisible="{Binding ShowNoGit}">
+      <TextBlock Text="{l:T Git_NotInstalled}" TextWrapping="Wrap" Opacity="0.7" />
+    </StackPanel>
+    <StackPanel Margin="12" Spacing="10" IsVisible="{Binding ShowNoRepository}">
+      <TextBlock Text="{l:T Git_NotRepository}" TextWrapping="Wrap" Opacity="0.7" />
+      <Button x:Name="InitButton" Content="{l:T Git_Init}" Command="{Binding InitCommand}" />
+    </StackPanel>
+
+    <DockPanel IsVisible="{Binding ShowRepository}">
+      <!-- Branch, sync, actions -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="6,4,4,2">
+        <Button x:Name="BranchButton" Classes="git" HorizontalAlignment="Left" ToolTip.Tip="{l:T Git_SwitchBranch}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="M13,14C9.64,14 8.54,15.35 8.18,16.24C9.25,16.7 10,17.76 10,19A3,3 0 0,1 7,22A3,3 0 0,1 4,19C4,17.69 4.83,16.58 6,16.17V7.83C4.83,7.42 4,6.31 4,5A3,3 0 0,1 7,2A3,3 0 0,1 10,5C10,6.31 9.17,7.42 8,7.83V13.12C8.88,12.47 10.16,12 12,12C14.67,12 15.56,10.66 15.85,9.77C14.77,9.32 14,8.25 14,7A3,3 0 0,1 17,4A3,3 0 0,1 20,7C20,8.34 19.12,9.5 17.91,9.86C17.65,11.29 16.68,14 13,14Z" />
+            <TextBlock x:Name="BranchText" Text="{Binding BranchText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="120" />
+            <TextBlock Text="{Binding SyncText}" Opacity="0.6" FontSize="{DynamicResource UiFontSizeTiny}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel MinWidth="200" Spacing="2">
+                <ItemsControl ItemsSource="{Binding LocalBranches}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Button Classes="git" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding}"
+                              Command="{Binding $parent[UserControl].((vm:GitViewModel)DataContext).SwitchBranchCommand}"
+                              CommandParameter="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Separator />
+                <Button Classes="git" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        Content="{l:T Git_NewBranch}" Command="{Binding NewBranchCommand}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <Button Classes="git" Command="{Binding RefreshCommand}" ToolTip.Tip="{l:T Git_Refresh}">
+            <PathIcon Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z" />
+          </Button>
+          <Button x:Name="PullButton" Classes="git" Command="{Binding PullCommand}" ToolTip.Tip="{l:T Git_Pull}">
+            <PathIcon Data="M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z" />
+          </Button>
+          <Button x:Name="PushButton" Classes="git" Command="{Binding PushCommand}" ToolTip.Tip="{l:T Git_Push}">
+            <PathIcon Data="M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z" />
+          </Button>
+          <Button Classes="git" ToolTip.Tip="{l:T Git_More}">
+            <PathIcon Data="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z" />
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="{l:T Git_History}" Command="{Binding OpenHistoryCommand}" />
+                <Separator />
+                <MenuItem Header="{l:T Git_Fetch}" Command="{Binding FetchCommand}" />
+                <MenuItem Header="{l:T Git_Pull}" Command="{Binding PullCommand}" />
+                <MenuItem Header="{l:T Git_Push}" Command="{Binding PushCommand}" />
+                <Separator />
+                <MenuItem Header="{l:T Git_NewBranch}" Command="{Binding NewBranchCommand}" />
+                <MenuItem Header="{l:T Git_Stash}" Command="{Binding StashCommand}" />
+                <MenuItem Header="{l:T Git_StashPop}" Command="{Binding StashPopCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Merge / rebase in progress -->
+      <Border DockPanel.Dock="Top" Margin="6,2" Padding="8,6" CornerRadius="4" Background="#33E36209" IsVisible="{Binding HasOperation}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding OperationText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="{l:T Git_Continue}" Command="{Binding ContinueCommand}" />
+            <Button Content="{l:T Git_Abort}" Command="{Binding AbortCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Message and commit -->
+      <StackPanel DockPanel.Dock="Top" Margin="8,4" Spacing="6">
+        <TextBox x:Name="MessageBox" Text="{Binding CommitMessage}" AcceptsReturn="True" TextWrapping="Wrap"
+                 MinHeight="56" MaxHeight="160" Watermark="{l:T Git_MessageHint}" />
+        <Grid ColumnDefinitions="*,Auto">
+          <CheckBox Content="{l:T Git_Amend}" IsChecked="{Binding Amend}" ToolTip.Tip="{l:T Git_AmendTip}" />
+          <Button x:Name="CommitButton" Grid.Column="1" Classes="accent" Content="{l:T Git_Commit}" Command="{Binding CommitCommand}" />
+        </Grid>
+      </StackPanel>
+
+      <!-- Changes: checked = in the next commit -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="8,6,8,2">
+        <CheckBox IsChecked="{Binding AllIncluded}" IsVisible="{Binding HasChanges}" ToolTip.Tip="{l:T Git_IncludeAll}" MinWidth="0" Padding="2,0" />
+        <TextBlock Grid.Column="1" Text="{Binding ChangesTitle}" FontSize="{DynamicResource UiFontSizeTiny}" FontWeight="SemiBold" Opacity="0.7" VerticalAlignment="Center" />
+      </Grid>
+      <Panel>
+        <TextBlock Text="{l:T Git_NoChanges}" Margin="12" Opacity="0.6" TextWrapping="Wrap" IsVisible="{Binding !HasChanges}" />
+        <ScrollViewer>
+          <ItemsControl x:Name="ChangesList" ItemsSource="{Binding Changes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GitChangeItem">
+                <Border Classes="change" Background="Transparent" Padding="6,1" ToolTip.Tip="{Binding Tooltip}"
+                        Tapped="OnChangeTapped">
+                  <Border.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{l:T Git_OpenChange}" Command="{Binding Owner.OpenChangeCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{l:T Git_Include}" Command="{Binding Owner.IncludeCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{l:T Git_Exclude}" Command="{Binding Owner.ExcludeCommand}" CommandParameter="{Binding}" />
+                      <Separator />
+                      <MenuItem Header="{l:T Git_Discard}" Command="{Binding Owner.DiscardCommand}" CommandParameter="{Binding}" />
+                    </ContextMenu>
+                  </Border.ContextMenu>
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <CheckBox IsChecked="{Binding IsIncluded}" MinWidth="0" Padding="2,0" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding FileName}" FontSize="{DynamicResource UiFontSizeSmall}" />
+                      <TextBlock Text="{Binding Directory}" FontSize="{DynamicResource UiFontSizeTiny}" Opacity="0.5"
+                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="140" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Letter}" Foreground="{Binding LetterBrush}" FontWeight="Bold"
+                               FontSize="{DynamicResource UiFontSizeSmall}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+    </DockPanel>
+  </Panel>
+</UserControl>

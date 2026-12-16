@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.TreeEditorView"
+             x:DataType="vm:StructuredTreeViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBox.inline">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="MinWidth" Value="120" />
+    </Style>
+    <Style Selector="TreeView#Tree TreeViewItem" x:DataType="vm:StructuredNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+      <Setter Property="MinHeight" Value="22" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+    </Style>
+    <Style Selector="Border.row.before"><Setter Property="BorderThickness" Value="0,2,0,0" /></Style>
+    <Style Selector="Border.row.after"><Setter Property="BorderThickness" Value="0,0,0,2" /></Style>
+    <Style Selector="Border.row.inside"><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector="Button.bar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeTiny}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="8,2" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Text="{Binding FormatName}" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeTiny}" Opacity="0.7" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+          <Button Classes="bar" Content="{l:T Tree_ExpandAll}" Command="{Binding ExpandAllCommand}" />
+          <Button Classes="bar" Content="{l:T Tree_CollapseAll}" Command="{Binding CollapseAllCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Top" Padding="10,4" Background="#22D13438" IsVisible="{Binding HasError}">
+      <SelectableTextBlock x:Name="ErrorText" Text="{Binding Error}" TextWrapping="Wrap" Foreground="#D13438" FontSize="{DynamicResource UiFontSizeSmall}" />
+    </Border>
+    <Border DockPanel.Dock="Top" Padding="10,4" Background="#22E8A33D"
+            IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <TextBlock x:Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" FontSize="{DynamicResource UiFontSizeSmall}" />
+    </Border>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Warning}" Margin="10,4" Opacity="0.7" FontSize="{DynamicResource UiFontSizeSmall}"
+               IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <Panel>
+      <TextBlock Text="{l:T Tree_Empty}" Margin="16" Opacity="0.6" IsVisible="{Binding IsEmpty}" />
+      <TreeView x:Name="Tree" ItemsSource="{Binding Roots}" SelectedItem="{Binding Selected}" DragDrop.AllowDrop="True"
+                Opacity="{Binding HasError, Converter={x:Static vm:TreeConverters.ErrorOpacity}}">
+        <TreeView.ItemTemplate>
+          <TreeDataTemplate DataType="vm:StructuredNodeViewModel" ItemsSource="{Binding Children}">
+            <Border Classes="row" Classes.before="{Binding DropMarker, Converter={x:Static vm:TreeConverters.Is}, ConverterParameter=before}"
+                    Classes.after="{Binding DropMarker, Converter={x:Static vm:TreeConverters.Is}, ConverterParameter=after}"
+                    Classes.inside="{Binding DropMarker, Converter={x:Static vm:TreeConverters.Is}, ConverterParameter=inside}"
+                    ContextRequested="OnRowContextRequested" PointerPressed="OnRowPointerPressed" PointerMoved="OnRowPointerMoved"
+                    PointerReleased="OnRowPointerReleased" Padding="0,1">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <Panel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding KeyText}" FontWeight="SemiBold" IsVisible="{Binding !IsEditingKey}"
+                             DoubleTapped="OnKeyDoubleTapped" FontSize="{DynamicResource UiFontSizeSmall}" />
+                  <TextBox Classes="inline" Text="{Binding EditText}" IsVisible="{Binding IsEditingKey}"
+                           KeyDown="OnEditKeyDown" LostFocus="OnEditLostFocus" PropertyChanged="OnEditBoxPropertyChanged" />
+                </Panel>
+                <TextBlock Grid.Column="1" Text=":" Margin="1,0,8,0" Opacity="0.4" VerticalAlignment="Center" />
+                <Panel Grid.Column="2" VerticalAlignment="Center">
+                  <CheckBox IsVisible="{Binding IsBoolean}" IsChecked="{Binding IsChecked, Mode=OneWay}" MinHeight="0" Padding="4,0"
+                            Command="{Binding Owner.ToggleBooleanCommand}" CommandParameter="{Binding}" />
+                  <TextBlock Text="{Binding ValueText}" Foreground="{Binding KindBrush}" IsVisible="{Binding ShowsValueText}"
+                             Classes.summary="{Binding IsSummary}" TextTrimming="CharacterEllipsis"
+                             DoubleTapped="OnValueDoubleTapped" FontSize="{DynamicResource UiFontSizeSmall}" />
+                  <TextBox Classes="inline" Text="{Binding EditText}" IsVisible="{Binding IsEditingValue}" AcceptsReturn="True"
+                           KeyDown="OnEditKeyDown" LostFocus="OnEditLostFocus" PropertyChanged="OnEditBoxPropertyChanged" />
+                </Panel>
+                <TextBlock Grid.Column="3" Text="{Binding KindText}" Margin="12,0,6,0" Opacity="0.4" VerticalAlignment="Center"
+                           FontSize="{DynamicResource UiFontSizeTiny}" />
+              </Grid>
+            </Border>
+          </TreeDataTemplate>
+        </TreeView.ItemTemplate>
+      </TreeView>
+    </Panel>
+  </DockPanel>
+</UserControl>

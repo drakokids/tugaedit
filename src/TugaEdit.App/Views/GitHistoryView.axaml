@@ -1,0 +1,200 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:v="using:TugaEdit.App.Views"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.GitHistoryView"
+             x:DataType="vm:GitHistoryTabViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.head">
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeTiny}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="Margin" Value="8,8,8,2" />
+    </Style>
+    <Style Selector="Border.refItem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="10,2" />
+    </Style>
+    <Style Selector="Border.refItem:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListLowBrush}" />
+    </Style>
+    <Style Selector="ListBox#CommitList ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="200,4,*">
+    <!-- Branches, remotes, tags, stashes -->
+    <ScrollViewer>
+      <StackPanel>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="head" Text="{l:T Git_Branches}" />
+          <Button Grid.Column="1" Content="↻" Padding="6,0" Background="Transparent" Command="{Binding RefreshCommand}" ToolTip.Tip="{l:T Git_Refresh}" />
+        </Grid>
+        <ItemsControl x:Name="LocalList" ItemsSource="{Binding LocalBranches}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HistoryRefViewModel">
+              <Border Classes="refItem" ToolTip.Tip="{Binding Tooltip}" DoubleTapped="OnRefDoubleTapped">
+                <Border.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="{l:T Git_Checkout}" Command="{Binding Owner.SwitchToRefCommand}" CommandParameter="{Binding}" IsEnabled="{Binding CanSwitch}" />
+                    <MenuItem Header="{l:T Git_MergeIntoCurrent}" Command="{Binding Owner.MergeRefCommand}" CommandParameter="{Binding}" IsEnabled="{Binding !IsHead}" />
+                    <MenuItem Header="{l:T Git_RebaseCurrentOnto}" Command="{Binding Owner.RebaseOnRefCommand}" CommandParameter="{Binding}" IsEnabled="{Binding !IsHead}" />
+                    <Separator />
+                    <MenuItem Header="{l:T Git_Delete}" Command="{Binding Owner.DeleteRefCommand}" CommandParameter="{Binding}" IsEnabled="{Binding !IsHead}" />
+                  </ContextMenu>
+                </Border.ContextMenu>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="●" Foreground="SeaGreen" IsVisible="{Binding IsHead}" FontSize="{DynamicResource UiFontSizeTiny}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" FontSize="{DynamicResource UiFontSizeSmall}" FontWeight="{Binding IsHead, Converter={x:Static v:GitHistoryView.BoldIfTrue}}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Classes="head" Text="{l:T Git_Remotes}" IsVisible="{Binding !!RemoteBranches.Count}" />
+        <ItemsControl ItemsSource="{Binding RemoteBranches}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HistoryRefViewModel">
+              <Border Classes="refItem" ToolTip.Tip="{Binding Tooltip}" DoubleTapped="OnRefDoubleTapped">
+                <Border.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="{l:T Git_Checkout}" Command="{Binding Owner.SwitchToRefCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_MergeIntoCurrent}" Command="{Binding Owner.MergeRefCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_RebaseCurrentOnto}" Command="{Binding Owner.RebaseOnRefCommand}" CommandParameter="{Binding}" />
+                    <Separator />
+                    <MenuItem Header="{l:T Git_DeleteRemote}" Command="{Binding Owner.DeleteRefCommand}" CommandParameter="{Binding}" />
+                  </ContextMenu>
+                </Border.ContextMenu>
+                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource UiFontSizeSmall}" Opacity="0.85" />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Classes="head" Text="{l:T Git_Tags}" IsVisible="{Binding !!Tags.Count}" />
+        <ItemsControl ItemsSource="{Binding Tags}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HistoryRefViewModel">
+              <Border Classes="refItem" ToolTip.Tip="{Binding Tooltip}">
+                <Border.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="{l:T Git_Checkout}" Command="{Binding Owner.SwitchToRefCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_Delete}" Command="{Binding Owner.DeleteRefCommand}" CommandParameter="{Binding}" />
+                  </ContextMenu>
+                </Border.ContextMenu>
+                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource UiFontSizeSmall}" />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Classes="head" Text="{l:T Git_Stashes}" IsVisible="{Binding !!Stashes.Count}" />
+        <ItemsControl ItemsSource="{Binding Stashes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HistoryStashViewModel">
+              <Border Classes="refItem" ToolTip.Tip="{Binding Text}">
+                <Border.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="{l:T Git_StashApply}" Command="{Binding Owner.ApplyStashCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_StashPop}" Command="{Binding Owner.PopStashCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_Delete}" Command="{Binding Owner.DropStashCommand}" CommandParameter="{Binding}" />
+                  </ContextMenu>
+                </Border.ContextMenu>
+                <TextBlock Text="{Binding Text}" FontSize="{DynamicResource UiFontSizeSmall}" TextTrimming="CharacterEllipsis" />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+    <!-- Graph + details -->
+    <Grid Grid.Column="2" RowDefinitions="*,4,220">
+      <Panel>
+        <TextBlock Text="{l:T Git_NoCommits}" Margin="16" Opacity="0.6" IsVisible="{Binding IsEmpty}" />
+        <ListBox x:Name="CommitList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:HistoryRowViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Height="24" Background="Transparent">
+                <Grid.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="{l:T Git_Checkout}" Command="{Binding Owner.CheckoutCommitCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_NewBranchHere}" Command="{Binding Owner.NewBranchAtCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_NewTagHere}" Command="{Binding Owner.NewTagAtCommand}" CommandParameter="{Binding}" />
+                    <Separator />
+                    <MenuItem Header="{l:T Git_MergeIntoCurrent}" Command="{Binding Owner.MergeCommitCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_RebaseCurrentOnto}" Command="{Binding Owner.RebaseOnCommitCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_CherryPick}" Command="{Binding Owner.CherryPickCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_Revert}" Command="{Binding Owner.RevertCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="{l:T Git_ResetHere}">
+                      <MenuItem Header="{l:T Git_ResetSoft}" Command="{Binding Owner.ResetSoftCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{l:T Git_ResetMixed}" Command="{Binding Owner.ResetMixedCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{l:T Git_ResetHard}" Command="{Binding Owner.ResetHardCommand}" CommandParameter="{Binding}" />
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="{l:T Git_CopyHash}" Command="{Binding Owner.CopyHashCommand}" CommandParameter="{Binding}" />
+                  </ContextMenu>
+                </Grid.ContextMenu>
+                <v:GitGraphCell Row="{Binding Row}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ClipToBounds="True">
+                  <ItemsControl ItemsSource="{Binding Badges}" IsVisible="{Binding HasBadges}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="3" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:RefBadge">
+                        <Border Background="{Binding Background}" CornerRadius="3" Padding="4,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Text}" Foreground="White" FontSize="{DynamicResource UiFontSizeTiny}"
+                                     FontWeight="{Binding IsCurrent, Converter={x:Static v:GitHistoryView.BoldIfTrue}}" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{Binding Subject}" FontSize="{DynamicResource UiFontSizeSmall}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Author}" Opacity="0.6" FontSize="{DynamicResource UiFontSizeTiny}" Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Text="{Binding DateText}" Opacity="0.6" FontSize="{DynamicResource UiFontSizeTiny}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="{Binding ShortHash}" Opacity="0.5" FontFamily="Menlo, Consolas, DejaVu Sans Mono, monospace"
+                           FontSize="{DynamicResource UiFontSizeTiny}" Margin="12,0,8,0" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Content="{l:T Git_LoadMore}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+      </Panel>
+
+      <GridSplitter Grid.Row="1" ResizeDirection="Rows" />
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,4,*">
+        <ScrollViewer Padding="10,6">
+          <StackPanel Spacing="6">
+            <SelectableTextBlock Text="{Binding DetailsInfo}" Opacity="0.7" FontSize="{DynamicResource UiFontSizeTiny}" TextWrapping="Wrap" />
+            <SelectableTextBlock Text="{Binding DetailsMessage}" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+        <ScrollViewer Grid.Column="2">
+          <ItemsControl x:Name="FilesList" ItemsSource="{Binding Files}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HistoryFileViewModel">
+                <Border Classes="refItem" Tapped="OnFileTapped" ToolTip.Tip="{l:T Git_OpenCommitFile}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding Letter}" FontWeight="Bold" Width="12" FontSize="{DynamicResource UiFontSizeSmall}" />
+                    <TextBlock Text="{Binding Path}" FontSize="{DynamicResource UiFontSizeSmall}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

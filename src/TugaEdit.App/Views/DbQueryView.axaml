@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:l="using:TugaEdit.App.Localization"
+             xmlns:ae="using:AvaloniaEdit"
+             x:Class="TugaEdit.App.Views.DbQueryView"
+             x:DataType="vm:DbQueryTabViewModel">
+  <Grid RowDefinitions="Auto,*,4,*,Auto">
+    <!-- Toolbar -->
+    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="6,3">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+        <Button x:Name="RunButton" Classes="tool" Command="{Binding RunCommand}" ToolTip.Tip="{l:T Db_RunTip}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <PathIcon Width="11" Height="11" Foreground="#2EA043" Data="M8,5.14V19.14L19,12.14L8,5.14Z" />
+            <TextBlock Text="{l:T Db_Run}" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="1" Classes="tool" Content="{l:T Db_RunAll}" Command="{Binding RunAllCommand}" Margin="4,0,0,0" />
+        <Button Grid.Column="2" Classes="tool" Command="{Binding CancelCommand}" Margin="4,0,0,0" ToolTip.Tip="{l:T Db_Cancel}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <PathIcon Width="10" Height="10" Foreground="#D13438" Data="M18,18H6V6H18V18Z" />
+            <TextBlock Text="{l:T Db_Cancel}" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="HistoryButton" Grid.Column="3" Classes="tool" Content="{l:T Db_History}" Margin="4,0,0,0" IsEnabled="{Binding HasHistory}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <ListBox x:Name="HistoryList" ItemsSource="{Binding History}" MaxHeight="400" Width="520" SelectionMode="Single"
+                       SelectionChanged="OnHistorySelected">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" MaxLines="3" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" FontSize="{DynamicResource UiFontSizeSmall}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <TextBlock Grid.Column="4" Text="{Binding ConnectionText}" VerticalAlignment="Center" Margin="12,0" Opacity="0.6"
+                   TextTrimming="CharacterEllipsis" FontSize="{DynamicResource UiFontSizeSmall}" />
+        <TextBlock Grid.Column="5" Text="{l:T Db_Limit}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="{DynamicResource UiFontSizeSmall}" />
+        <ComboBox Grid.Column="6" ItemsSource="{Binding RowLimits}" SelectedItem="{Binding MaxRows}" MinWidth="90" />
+      </Grid>
+    </Border>
+
+    <ae:TextEditor x:Name="SqlEditor" Grid.Row="1" ShowLineNumbers="True" WordWrap="False" />
+
+    <GridSplitter Grid.Row="2" ResizeDirection="Rows" />
+
+    <!-- Results -->
+    <DockPanel Grid.Row="3">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding HasResults}" Margin="4,2">
+        <TabStrip x:Name="ResultTabs" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult}">
+          <TabStrip.ItemTemplate>
+            <DataTemplate x:DataType="vm:DbResultViewModel">
+              <TextBlock Text="{Binding Title}" FontSize="{DynamicResource UiFontSizeSmall}" />
+            </DataTemplate>
+          </TabStrip.ItemTemplate>
+        </TabStrip>
+        <Button Grid.Column="1" Classes="tool" Content="{l:T Db_CopyCsv}" Command="{Binding CopyCsvCommand}" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="tool" Content="{l:T Db_CopyJson}" Command="{Binding CopyJsonCommand}" VerticalAlignment="Center" Margin="4,0,0,0" />
+      </Grid>
+      <ScrollViewer DockPanel.Dock="Top" MaxHeight="160" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <SelectableTextBlock x:Name="ErrorText" Text="{Binding ErrorMessage}" Foreground="#D13438" TextWrapping="Wrap" Margin="10,8" />
+      </ScrollViewer>
+      <DataGrid x:Name="ResultGrid" IsReadOnly="True" CanUserSortColumns="True" CanUserResizeColumns="True" CanUserReorderColumns="True"
+                GridLinesVisibility="All" HeadersVisibility="Column" RowHeight="24" ClipboardCopyMode="IncludeHeader" SelectionMode="Extended" />
+    </DockPanel>
+
+    <!-- Status -->
+    <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="10,2">
+      <TextBlock x:Name="StatusLine" Text="{Binding StatusMessage}" FontSize="{DynamicResource UiFontSizeSmall}" Opacity="0.8" />
+    </Border>
+  </Grid>
+</UserControl>

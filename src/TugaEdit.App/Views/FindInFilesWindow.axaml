@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TugaEdit.App.ViewModels"
+        xmlns:l="using:TugaEdit.App.Localization"
+        x:Class="TugaEdit.App.Views.FindInFilesWindow"
+        x:DataType="vm:FindInFilesViewModel"
+        Title="{l:T FindInFiles_Title}"
+        Width="760" Height="560" MinWidth="480" MinHeight="300"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="12">
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+      <TextBox x:Name="PatternBox" Text="{Binding Pattern}" Watermark="{l:T FindInFiles_Find}" />
+      <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:T FindInFiles_Search}" Classes="accent"
+              Command="{Binding SearchCommand}" IsDefault="True" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+      <TextBox Text="{Binding Replacement}" Watermark="{l:T FindInFiles_ReplaceWith}" />
+      <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:T FindInFiles_ReplaceAll}"
+              Command="{Binding ReplaceAllCommand}" />
+    </Grid>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16" Margin="0,0,0,8">
+      <CheckBox Content="{l:T FindInFiles_MatchCase}" IsChecked="{Binding MatchCase}" />
+      <CheckBox Content="{l:T FindInFiles_WholeWord}" IsChecked="{Binding WholeWord}" />
+      <CheckBox Content="{l:T FindInFiles_Regex}" IsChecked="{Binding UseRegex}" />
+    </StackPanel>
+    <ListBox x:Name="ResultsList" Grid.Row="3" ItemsSource="{Binding Results}" DoubleTapped="OnResultDoubleTapped"
+             KeyDown="OnResultKeyDown">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:SearchResultItem">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="{Binding Location}" FontSize="{DynamicResource UiFontSizeSmall}" Opacity="0.7" />
+            <TextBlock Text="{Binding Text}" FontFamily="Menlo, Consolas, DejaVu Sans Mono, monospace"
+                       FontSize="{DynamicResource UiFontSizeSmall}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+      <ProgressBar IsIndeterminate="True" Width="60" IsVisible="{Binding IsSearching}" />
+      <TextBlock Text="{Binding StatusText}" Opacity="0.7" VerticalAlignment="Center" />
+    </StackPanel>
+  </Grid>
+</Window>

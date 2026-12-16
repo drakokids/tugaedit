@@ -1,0 +1,79 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TugaEdit.App.ViewModels"
+        xmlns:l="using:TugaEdit.App.Localization"
+        x:Class="TugaEdit.App.Views.DbConnectionWindow"
+        x:DataType="vm:DbConnectionEditViewModel"
+        Title="{l:T Db_ConnectionTitle}"
+        Width="540" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="6">
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{l:T Db_Name}" />
+        <TextBox x:Name="NameBox" Text="{Binding Name}" Watermark="dev" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Spacing="4">
+        <TextBlock Text="{l:T Db_Engine}" />
+        <ComboBox x:Name="EngineBox" ItemsSource="{Binding Engines}" SelectedIndex="{Binding EngineIndex}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </Grid>
+
+    <!-- SQLite: a file -->
+    <StackPanel Spacing="4" IsVisible="{Binding IsSqlite}" Margin="0,4,0,0">
+      <TextBlock Text="{l:T Db_File}" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Text="{Binding File}" Watermark="data/app.db" />
+        <Button Grid.Column="1" Content="{l:T Docs_Browse}" Margin="6,0,0,0" Click="OnBrowseClick" />
+      </Grid>
+    </StackPanel>
+
+    <!-- Servers -->
+    <StackPanel Spacing="6" IsVisible="{Binding IsServer}" Margin="0,4,0,0">
+      <Grid ColumnDefinitions="*,12,110">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{l:T Db_Host}" />
+          <TextBox Text="{Binding Host}" Watermark="localhost" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Text="{l:T Db_Port}" />
+          <TextBox Text="{Binding Port}" Watermark="{Binding PortHint}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="{l:T Db_Database}" />
+      <TextBox Text="{Binding Database}" Watermark="{l:T Db_DatabaseHint}" />
+      <Grid ColumnDefinitions="*,12,*">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{l:T Db_User}" />
+          <TextBox Text="{Binding User}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Text="{l:T Db_Password}" />
+          <TextBox Text="{Binding Password}" PasswordChar="●" Watermark="{Binding PasswordHint}" />
+        </StackPanel>
+      </Grid>
+      <CheckBox Content="{l:T Db_RememberPassword}" IsChecked="{Binding RememberPassword}" />
+      <TextBlock Text="{l:T Db_PasswordNote}" Opacity="0.6" TextWrapping="Wrap" FontSize="{DynamicResource UiFontSizeSmall}" />
+    </StackPanel>
+
+    <TextBlock Text="{l:T Db_Options}" Margin="0,4,0,0" />
+    <TextBox Text="{Binding Options}" Watermark="{l:T Db_OptionsHint}" />
+
+    <TextBlock Text="{Binding Error}" Foreground="#D13438" TextWrapping="Wrap"
+               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <SelectableTextBlock Text="{Binding TestResult}" TextWrapping="Wrap" Classes.ok="{Binding TestOk}"
+                         IsVisible="{Binding TestResult, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <SelectableTextBlock.Styles>
+        <Style Selector="SelectableTextBlock"><Setter Property="Foreground" Value="#D13438" /></Style>
+        <Style Selector="SelectableTextBlock.ok"><Setter Property="Foreground" Value="#2EA043" /></Style>
+      </SelectableTextBlock.Styles>
+    </SelectableTextBlock>
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+      <Button Content="{l:T Db_Test}" Command="{Binding TestCommand}" IsEnabled="{Binding !IsTesting}" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <Button Content="{l:T Confirm_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+        <Button Content="{l:T Settings_Save}" Command="{Binding SaveCommand}" Classes="accent" IsDefault="True" />
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</Window>

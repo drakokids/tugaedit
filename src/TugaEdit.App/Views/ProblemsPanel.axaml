@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TugaEdit.App.ViewModels"
+             xmlns:l="using:TugaEdit.App.Localization"
+             x:Class="TugaEdit.App.Views.ProblemsPanel"
+             x:DataType="vm:MainWindowViewModel">
+  <UserControl.Styles>
+    <Style Selector="ToggleButton.page">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeTiny}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ListBox.locations ListBoxItem">
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="8,0" BorderThickness="0,1,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <ToggleButton x:Name="ProblemsPageButton" Classes="page" Content="{Binding ProblemsTabText}"
+                        IsChecked="{Binding IsProblemsPage, Mode=OneWay}" Command="{Binding ShowProblemsPageCommand}" CommandParameter="problems" />
+          <ToggleButton x:Name="ReferencesPageButton" Classes="page" Content="{Binding ReferencesTitle}"
+                        IsVisible="{Binding ReferencesTitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        IsChecked="{Binding IsReferencesPage, Mode=OneWay}" Command="{Binding ShowProblemsPageCommand}" CommandParameter="references" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Content="{l:T Menu_Console}" Padding="8,0" Background="Transparent" FontSize="{DynamicResource UiFontSizeTiny}"
+                  Command="{Binding BackToConsoleCommand}" ToolTip.Tip="{l:T Problems_BackToConsole}" />
+          <Button Content="✕" Padding="8,0" FontSize="{DynamicResource UiFontSizeTiny}" Background="Transparent"
+                  ToolTip.Tip="{l:T Console_Hide}" Click="OnHideClick" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Panel>
+      <TextBlock Text="{l:T Problems_Empty}" Margin="12,8" Opacity="0.6"
+                 IsVisible="{Binding IsProblemsPage}" x:Name="EmptyText" />
+      <ListBox x:Name="ProblemsList" Classes="locations" ItemsSource="{Binding Problems}" IsVisible="{Binding IsProblemsPage}"
+               Background="Transparent" DoubleTapped="OnItemActivated" KeyDown="OnListKeyDown" Tapped="OnItemActivated">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ProblemItemViewModel">
+            <Grid ColumnDefinitions="22,Auto,*,Auto" ColumnSpacing="6">
+              <TextBlock Text="{Binding Icon}" Foreground="{Binding IconBrush}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding FileName}" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeSmall}" />
+              <TextBlock Grid.Column="2" Text="{Binding Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeSmall}"
+                         ToolTip.Tip="{Binding Text}" />
+              <TextBlock Grid.Column="3" VerticalAlignment="Center" Opacity="0.55" FontSize="{DynamicResource UiFontSizeTiny}">
+                <Run Text="{Binding Source}" /><Run Text="  " /><Run Text="{Binding Where}" />
+              </TextBlock>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <ListBox x:Name="ReferencesList" Classes="locations" ItemsSource="{Binding References}" IsVisible="{Binding IsReferencesPage}"
+               Background="Transparent" DoubleTapped="OnItemActivated" KeyDown="OnListKeyDown" Tapped="OnItemActivated">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ProblemItemViewModel">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeSmall}" />
+              <TextBlock Grid.Column="1" Text="{Binding Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                         FontFamily="Cascadia Code, Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="{DynamicResource UiFontSizeSmall}" />
+              <TextBlock Grid.Column="2" Text="{Binding Where}" Opacity="0.55" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeTiny}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TugaEdit.App.ViewModels"
+        xmlns:l="using:TugaEdit.App.Localization"
+        x:Class="TugaEdit.App.Views.RunConfigWindow"
+        x:DataType="vm:RunConfigViewModel"
+        Title="{l:T RunConfig_Title}"
+        Width="760" Height="520" MinWidth="560" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="*,Auto" Margin="16">
+    <Grid ColumnDefinitions="200,16,*">
+      <!-- Profiles -->
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="4" Margin="0,8,0,0">
+          <Button Content="+" Command="{Binding AddCommand}" ToolTip.Tip="{l:T RunConfig_Add}" />
+          <Button Content="⧉" Command="{Binding DuplicateCommand}" ToolTip.Tip="{l:T RunConfig_Duplicate}" IsEnabled="{Binding HasSelection}" />
+          <Button Content="−" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T RunConfig_Remove}" IsEnabled="{Binding HasSelection}" />
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:EditableRunProfile">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- Selected profile -->
+      <ScrollViewer Grid.Column="2" IsVisible="{Binding HasSelection}">
+        <StackPanel Spacing="6" DataContext="{Binding Selected}" x:DataType="vm:EditableRunProfile">
+          <TextBlock Text="{l:T RunConfig_Name}" />
+          <TextBox Text="{Binding Name}" />
+          <TextBlock Text="{l:T RunConfig_Build}" Margin="0,6,0,0" />
+          <TextBox Text="{Binding Build}" FontFamily="Menlo, Consolas, DejaVu Sans Mono, monospace" Watermark="go build ./..." />
+          <TextBlock Text="{l:T RunConfig_Run}" Margin="0,6,0,0" />
+          <TextBox Text="{Binding Run}" FontFamily="Menlo, Consolas, DejaVu Sans Mono, monospace" Watermark="go run ." />
+          <TextBlock Text="{l:T RunConfig_WorkingDirectory}" Margin="0,6,0,0" />
+          <TextBox Text="{Binding WorkingDirectory}" Watermark="{l:T RunConfig_WorkingDirectoryHint}" />
+          <TextBlock Text="{l:T RunConfig_Environment}" Margin="0,6,0,0" />
+          <TextBox Text="{Binding EnvironmentText}" AcceptsReturn="True" Height="90" TextWrapping="NoWrap"
+                   FontFamily="Menlo, Consolas, DejaVu Sans Mono, monospace" Watermark="PORT=8080" />
+        </StackPanel>
+      </ScrollViewer>
+      <TextBlock Grid.Column="2" Text="{l:T RunConfig_Empty}" Opacity="0.6" TextWrapping="Wrap"
+                 VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="{Binding !HasSelection}" />
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{l:T RunConfig_SavedIn}" Opacity="0.6" FontSize="{DynamicResource UiFontSizeSmall}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Error}" Foreground="#D13438" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+        <Button Content="{l:T Confirm_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+        <Button Content="{l:T Settings_Save}" Command="{Binding SaveCommand}" Classes="accent" IsDefault="True" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>
