@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Text;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -54,6 +55,47 @@ public sealed class ConsoleTests
         terminal.SendInput("exit\r");
         await WaitUntil(() => vm.Sessions.Count == 0, "tab closed after exit");
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_task_runs_its_command_with_the_environment_and_can_be_restarted_and_stopped()
+    {
+        if (OperatingSystem.IsWindows()) return;
+
+        var vm = new ConsoleViewModel(Path.GetTempPath);
+        var panel = new ConsolePanel { DataContext = vm };
+        var window = new Window { Content = panel, Width = 900, Height = 400 };
+        window.Show();
+        var folder = Directory.CreateTempSubdirectory("tugaedit-task").FullName;
+        try
+        {
+            // A long-running "server" that prints the profile's variable and the folder it runs in.
+            var command = "echo port-$TUGA_PORT in-$(basename \"$PWD\"); sleep 30";
+            var session = vm.RunTask("run:dev", "▶ dev", command, folder, new Dictionary<string, string> { ["TUGA_PORT"] = "8042" });
+            var terminal = panel.GetLogicalDescendants().OfType<TerminalControl>().Single();
+            var output = new StringBuilder();
+            terminal.DataReceived += (_, e) => { lock (output) output.Append(Encoding.UTF8.GetString(e.DataSpan)); };
+            string Output() { lock (output) return output.ToString(); }
+
+            await WaitUntil(() => Output().Contains($"port-8042 in-{Path.GetFileName(folder)}"), "task output");
+
+            // Running again interrupts the sleep and types the command again (same tab).
+            var count = Regex.Matches(Output(), "port-8042 in-").Count;
+            Assert.Same(session, vm.RunTask("run:dev", "▶ dev", command, folder, new Dictionary<string, string> { ["TUGA_PORT"] = "8042" }));
+            await WaitUntil(() => Regex.Matches(Output(), "port-8042 in-").Count > count, "task restarted");
+
+            // Stop: Ctrl+C ends the sleep, the shell is back (it still answers).
+            Assert.Equal(1, vm.StopTasks());
+            await Task.Delay(500);
+            terminal.SendInput("echo back-$((1+1))\r");
+            await WaitUntil(() => Output().Contains("back-2"), "shell after stop");
+            Assert.Single(vm.Sessions);
+        }
+        finally
+        {
+            window.Close();
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     private static async Task WaitUntil(Func<bool> condition, string what)

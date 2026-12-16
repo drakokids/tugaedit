@@ -11,15 +11,18 @@ using TugaEdit.Core;
 using TugaEdit.Core.Abstractions;
 using TugaEdit.Core.Archives;
 using TugaEdit.Core.Documents;
+using TugaEdit.Core.Lsp;
 using TugaEdit.Core.Models;
 using TugaEdit.Core.Services;
 using TugaEdit.Core.Settings;
+using TugaEdit.Core.Text;
 
 namespace TugaEdit.App.ViewModels;
 
 public sealed partial class MainWindowViewModel : ViewModelBase
 {
     private readonly IDialogService _dialogs;
+    private readonly IDbSecretsRepository? _dbSecrets;
     private readonly IRecentFilesRepository _recentFiles;
     private readonly IFileHistoryRepository _history;
     private readonly SettingsService _settings;
@@ -41,8 +44,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         SettingsService settings,
         FileTypeRegistry fileTypes,
         EditorConfigService editorConfig,
-        WebPreviewServer previewServer)
+        WebPreviewServer previewServer,
+        IDbSecretsRepository? dbSecrets = null,
+        LspManager? lsp = null)
     {
+        _dbSecrets = dbSecrets;
         _dialogs = dialogs;
         _recentFiles = recentFiles;
         _history = history;
@@ -50,6 +56,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _fileTypes = fileTypes;
         _editorConfig = editorConfig;
         _previewServer = previewServer;
+        InitLsp(lsp);
 
         _previewServer.BufferProvider = GetUnsavedTextAsync;
         _previewServer.PhpExecutable = () => _settings.Current.PhpExecutable;
@@ -60,6 +67,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _persistDebounce.Tick += (_, _) => { _persistDebounce.Stop(); _ = PersistProjectsAsync(); };
 
         Loc.Instance.PropertyChanged += (_, _) => OnPropertyChanged(nameof(ActiveLanguageName));
+        PropertyChanged += (_, e) =>
+        {
+            // Another folder: another repository for the Commit page.
+            if (e.PropertyName == nameof(RootFolder)) OnGitFolderChanged();
+        };
         _statusText = Loc.Instance.Plain("Status_Ready");
 
         Initialization = RestoreProjectsAsync();
@@ -100,8 +112,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     private ProjectViewModel AddProject(string? root)
     {
-        var project = new ProjectViewModel(root, Settings.ConsoleFontSize);
+        var project = new ProjectViewModel(root, Settings.ConsoleFontSize, _fileTypes);
         project.Tabs.CollectionChanged += OnTabsChanged;
+        project.RunConfigChanged += OnProjectRunConfigChanged;
+        project.Console.Sessions.CollectionChanged += (_, _) => StopCommand.NotifyCanExecuteChanged();
         Projects.Add(project);
         return project;
     }
@@ -128,7 +142,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         // Now let the UI select what this project had selected.
         OnPropertyChanged(nameof(SelectedNode));
+        _pinnedPreview = null;
         OnActiveTabChanged();
+        RefreshRunState();
+        NotifySidebarMode();
         if (ShowConsole) Console.EnsureSession();
         if (project.RootFolder is { } root) StatusText = Loc.Instance.Format("Status_Folder", root);
         SchedulePersist();
@@ -242,8 +259,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         var states = withFolder.Select(p => new ProjectState
         {
             Root = p.RootFolder!,
-            OpenFiles = p.Tabs.Where(t => !t.IsPreview && t.FilePath is not null).Select(t => t.FilePath!).ToList(),
-            ActiveFile = p.ActiveTab is { IsPreview: false } active ? active.FilePath : null,
+            OpenFiles = p.Tabs.Where(t => !t.IsPreview && !t.IsSnapshot && t.FilePath is not null).Select(t => t.FilePath!).ToList(),
+            ActiveFile = p.ActiveTab is { IsPreview: false, IsSnapshot: false } active ? active.FilePath : null,
+            RunProfile = p.PreferredProfile,
+            SidebarMode = p.SidebarMode.ToString(),
         }).ToList();
         var activeIndex = Math.Max(0, withFolder.IndexOf(ActiveProject));
 
@@ -269,7 +288,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
-        var projects = states.Select(s => AddProject(s.Root)).ToList();
+        var projects = states.Select(s =>
+        {
+            var project = AddProject(s.Root);
+            project.PreferredProfile = s.RunProfile;
+            if (Enum.TryParse<SidebarMode>(s.SidebarMode, out var mode)) project.SidebarMode = mode;
+            return project;
+        }).ToList();
         SwitchTo(projects[Math.Clamp(Settings.ActiveProject, 0, projects.Count - 1)]);
 
         try
@@ -332,6 +357,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             if (_switching || ReferenceEquals(value, ActiveProject.ActiveTab)) return;
             if (value is not null && !Tabs.Contains(value)) return; // stale write-back from the UI
             ActiveProject.ActiveTab = value;
+            _pinnedPreview = null; // the preview follows the chosen file again
             OnActiveTabChanged();
         }
     }
@@ -357,7 +383,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             if (_switching || ReferenceEquals(value, ActiveProject.SelectedNode)) return;
             ActiveProject.SelectedNode = value;
             OnPropertyChanged();
-            if (value is { IsDirectory: false }) _ = PreviewPathAsync(value.FullPath);
+            if (value is { IsDirectory: false })
+            {
+                _pinnedPreview = null;
+                _ = PreviewPathAsync(value.FullPath);
+            }
         }
     }
 
@@ -368,6 +398,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private Uri? _webPreviewUri;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPreviewPanelVisible), nameof(IsPreviewOnly))]
     private bool _hasWebPreview;
 
     public EditorTabViewModel? ActiveEditor => ActiveTab as EditorTabViewModel;
@@ -479,11 +510,34 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The panel's ✕: the active tab stops showing its preview (or a Docs link is let go).</summary>
     [RelayCommand]
-    private void HideWebPreview() => ShowWebPreview = false;
+    private void HideWebPreview()
+    {
+        if (_pinnedPreview is not null)
+        {
+            _pinnedPreview = null;
+            RefreshWebPreview();
+        }
+        else if (ActiveTab is EditorTabViewModel { ShowsPreview: true } editor)
+        {
+            editor.SetPreview(false);
+        }
+        else
+        {
+            ShowWebPreview = false;
+        }
+    }
 
+    /// <summary>View > Preview: for an editor tab, adds or removes the preview of its view mode.</summary>
     [RelayCommand]
-    private void ToggleWebPreview() => ShowWebPreview = !ShowWebPreview;
+    private void ToggleWebPreview()
+    {
+        if (_pinnedPreview is null && ActiveTab is EditorTabViewModel { SupportsPreview: true } editor)
+            editor.SetPreview(!editor.ShowsPreview);
+        else
+            ShowWebPreview = !ShowWebPreview;
+    }
 
     // ---------------------------------------------------------------- Files
 
@@ -584,8 +638,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             TabViewModel tab;
             if (category == FileCategory.Text && !tooLarge)
             {
-                var content = await Task.Run(() => FileStore.ReadAllText(path)); // disk or inside an archive
-                tab = new EditorTabViewModel(path, content, preview);
+                // Disk or inside an archive; the encoding is detected and kept for saving.
+                var (content, encoding) = await Task.Run(() => FileStore.ReadText(path));
+                tab = new EditorTabViewModel(path, content, preview, encoding, FileStore.IsReadOnly(path));
             }
             else if (preview && DocumentPreview.CanPreview(path) && size <= DocumentPreview.MaxBytes)
             {
@@ -667,13 +722,30 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         path ??= await _dialogs.PickFileToSaveAsync(Loc.Instance.Plain("Dialog_SaveAs"), tab.Title);
         if (path is null) return false;
 
+        if (tab.IsReadOnly && tab.FilePath is { } current && SamePath(path, current))
+        {
+            StatusText = Loc.Instance.Format("Status_ReadOnly", tab.Title);
+            return false;
+        }
+
         try
         {
+            if (tab.FilePath is { } formatPath && SamePath(path, formatPath)) await FormatBeforeSaveAsync(tab);
             var text = tab.Text;
+            var encoding = tab.Encoding;
+            if (!TextCodec.CanEncode(text, encoding) && !await _dialogs.ConfirmAsync(
+                    Loc.Instance.Plain("Confirm_EncodingTitle"),
+                    Loc.Instance.Format("Confirm_EncodingLoss", encoding.Name),
+                    Loc.Instance.Plain("Menu_Save")))
+                return false;
+
             // Inside a .zip / .7z this rewrites the archive (in a temp file first, then swapped in).
-            await Task.Run(() => FileStore.WriteAllText(path, text));
+            await Task.Run(() => FileStore.WriteAllText(path, text, encoding));
+            var oldPath = tab.FilePath;
+            if (tab.FilePath is not { } previous || !SamePath(path, previous)) tab.IsReadOnly = FileStore.IsReadOnly(path);
             tab.FilePath = path;
             tab.IsDirty = false;
+            LspSaved(tab, oldPath);
             OnPropertyChanged(nameof(ActiveLanguageName));
 
             await _history.AddSnapshotAsync(path, text);
@@ -736,7 +808,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     }
 
     private TabViewModel? FindTab(string path) =>
-        Tabs.FirstOrDefault(t => t.FilePath is not null && SamePath(t.FilePath, path));
+        Tabs.FirstOrDefault(t => t.FilePath is not null && !t.IsSnapshot && SamePath(t.FilePath, path));
 
     private static bool SamePath(string a, string b) =>
         string.Equals(Normalize(a), Normalize(b),
@@ -754,27 +826,72 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         foreach (var old in e.OldItems?.OfType<TabViewModel>() ?? [])
         {
-            if (old is EditorTabViewModel editor) editor.ContentChanged -= OnEditorContentChanged;
+            if (old is EditorTabViewModel editor)
+            {
+                editor.ContentChanged -= OnEditorContentChanged;
+                editor.PropertyChanged -= OnEditorTabPropertyChanged;
+                LspClose(editor);
+            }
             old.Dispose();
         }
         foreach (var added in e.NewItems?.OfType<EditorTabViewModel>() ?? [])
+        {
             added.ContentChanged += OnEditorContentChanged;
+            added.InitViewMode(Settings.ShowWebPreview);
+            added.PropertyChanged += OnEditorTabPropertyChanged;
+            LspOpen(added);
+        }
         SchedulePersist();
     }
 
     // ---------------------------------------------------------------- Web preview panel
 
+    /// <summary>The active tab's view mode decides whether the preview panel shows (and is remembered for new tabs).</summary>
+    private void OnEditorTabPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(EditorTabViewModel.ViewMode) || !ReferenceEquals(sender, ActiveTab)) return;
+        if (sender is EditorTabViewModel { SupportsPreview: true } editor && editor.ShowsPreview != Settings.ShowWebPreview)
+        {
+            _ = _settings.UpdateAsync(s => s.ShowWebPreview = editor.ShowsPreview);
+            OnPropertyChanged(nameof(ShowWebPreview));
+        }
+        _pinnedPreview = null;
+        RefreshWebPreview();
+    }
+
+    /// <summary>The right-hand preview column is shown.</summary>
+    public bool IsPreviewPanelVisible => HasWebPreview;
+
+    /// <summary>The active tab shows only the preview: it takes the editor's place.</summary>
+    public bool IsPreviewOnly => _pinnedPreview is null && HasWebPreview && ActiveTab is EditorTabViewModel { IsPreviewOnly: true };
+
     private void OnEditorContentChanged(object? sender, EventArgs e)
     {
-        if (!ShowWebPreview) return;
+        if (sender is EditorTabViewModel editor) LspScheduleChange(editor);
+        if (!HasWebPreview) return;
         _previewDebounce.Stop();
         _previewDebounce.Start();
     }
 
     private void RefreshWebPreview()
     {
+        UpdateWebPreview();
+        OnPropertyChanged(nameof(IsPreviewOnly)); // also depends on the active tab
+    }
+
+    private void UpdateWebPreview()
+    {
+        if (ShowWebPreview && _pinnedPreview is { } pinned)
+        {
+            WebPreviewUri = pinned; // a Docs link
+            HasWebPreview = true;
+            return;
+        }
+
         var path = ActiveTab?.FilePath;
-        if (!ShowWebPreview || !WebPreviewServer.CanPreview(path))
+        // An editor tab follows its view mode; other tabs (images…) the panel switch.
+        var wanted = ActiveTab is EditorTabViewModel editor ? editor.ShowsPreview : ShowWebPreview;
+        if (!wanted || !WebPreviewServer.CanPreview(path))
         {
             HasWebPreview = false;
             WebPreviewUri = null;
@@ -797,7 +914,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private async Task<string?> GetUnsavedTextAsync(string path) =>
         await Dispatcher.UIThread.InvokeAsync(() =>
             Projects.SelectMany(p => p.Tabs).OfType<EditorTabViewModel>()
-                .FirstOrDefault(t => t.IsDirty && t.FilePath is not null && SamePath(t.FilePath, path))
+                .FirstOrDefault(t => t.IsDirty && !t.IsSnapshot && t.FilePath is not null && SamePath(t.FilePath, path))
                 ?.Text);
 
     // ---------------------------------------------------------------- Settings / config / about
@@ -805,7 +922,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task OpenSettings()
     {
-        var vm = new SettingsViewModel(_settings, _dialogs, OpenConfigFolder, ReloadConfig);
+        var vm = new SettingsViewModel(_settings, _dialogs, OpenConfigFolder, ReloadConfig)
+        {
+            LanguageServers = LspServers,
+            ApplyLanguageServers = SetLanguageServersEnabledAsync,
+            RestartLanguageServersCommand = RestartLanguageServersCommand,
+        };
         await _dialogs.ShowSettingsAsync(vm);
     }
 

@@ -31,6 +31,28 @@ public sealed class DatabaseTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Db_passwords_and_query_history_are_kept_per_project_and_connection()
+    {
+        var repo = new DbSecretsRepository(_db);
+        Assert.Null(await repo.GetPasswordAsync("/p", "dev"));
+        await repo.SetPasswordAsync("/p", "dev", "s3cret");
+        await repo.SetPasswordAsync("/p", "dev", "new");
+        await repo.SetPasswordAsync("/other", "dev", "x");
+        Assert.Equal("new", await repo.GetPasswordAsync("/p", "dev"));
+        await repo.RemovePasswordAsync("/p", "dev");
+        Assert.Null(await repo.GetPasswordAsync("/p", "dev"));
+        Assert.Equal("x", await repo.GetPasswordAsync("/other", "dev"));
+
+        await repo.AddHistoryAsync("/p", "dev", "SELECT 1");
+        await repo.AddHistoryAsync("/p", "dev", "SELECT 2");
+        await repo.AddHistoryAsync("/p", "dev", "SELECT 1"); // again: moves to the top, no duplicate
+        await repo.AddHistoryAsync("/p", "prod", "SELECT 3");
+        Assert.Equal(["SELECT 1", "SELECT 2"], await repo.HistoryAsync("/p", "dev"));
+        for (var i = 0; i < 210; i++) await repo.AddHistoryAsync("/p", "dev", $"SELECT {i + 10}");
+        Assert.Equal(200, (await repo.HistoryAsync("/p", "dev", 1000)).Count);
+    }
+
+    [Fact]
     public async Task Settings_roundtrip_and_overwrite()
     {
         var repo = new SettingsRepository(_db);

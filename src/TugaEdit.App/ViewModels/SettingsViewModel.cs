@@ -25,6 +25,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
             ExternalApps.Add(new ExternalAppRow(category, settings.Current.GetExternalApp(category) ?? "", dialogs));
 
         _phpExecutable = settings.Current.PhpExecutable;
+        _enableLanguageServers = settings.Current.EnableLanguageServers;
         _uiFontSize = (decimal)settings.Current.UiFontSize;
         _editorFontSize = (decimal)settings.Current.EditorFontSize;
         _consoleFontSize = (decimal)settings.Current.ConsoleFontSize;
@@ -49,6 +50,21 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private string _phpExecutable;
 
     public string ConfigDirectory => AppPaths.ConfigDirectory;
+
+    // ---- language servers (LSP)
+
+    [ObservableProperty]
+    private bool _enableLanguageServers;
+
+    /// <summary>The servers started so far (from the main window); empty until a file that needs one is opened.</summary>
+    public ObservableCollection<LspServerRowViewModel> LanguageServers { get; init; } = [];
+
+    public bool HasLanguageServerRows => LanguageServers.Count > 0;
+
+    /// <summary>Turns the servers on/off in the open window.</summary>
+    public Func<bool, Task>? ApplyLanguageServers { get; init; }
+
+    public IAsyncRelayCommand? RestartLanguageServersCommand { get; init; }
 
     public IRelayCommand OpenConfigFolderCommand { get; }
     public IRelayCommand ReloadConfigCommand { get; }
@@ -76,6 +92,11 @@ public sealed partial class SettingsViewModel : ViewModelBase
             s.EditorFontSize = Size(EditorFontSize, s.EditorFontSize);
             s.ConsoleFontSize = Size(ConsoleFontSize, s.ConsoleFontSize);
         });
+        if (EnableLanguageServers != _settings.Current.EnableLanguageServers)
+        {
+            await _settings.UpdateAsync(s => s.EnableLanguageServers = EnableLanguageServers);
+            if (ApplyLanguageServers is not null) await ApplyLanguageServers(EnableLanguageServers);
+        }
         Close?.Invoke(true);
     }
 

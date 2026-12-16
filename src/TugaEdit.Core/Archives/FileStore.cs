@@ -97,6 +97,24 @@ public static partial class FileStore
         return reader.ReadToEnd();
     }
 
+    /// <summary>Text and the encoding it was stored with (BOM, else UTF-8 if valid, else Windows-1252).</summary>
+    public static (string Text, Text.TextEncoding Encoding) ReadText(string path) => Text.TextCodec.Decode(ReadAllBytes(path));
+
+    /// <summary>Read-only on disk. Entries of an archive follow the archive file.</summary>
+    public static bool IsReadOnly(string path)
+    {
+        var file = TrySplit(path, out var archive, out _) ? archive : path;
+        return File.Exists(file) && File.GetAttributes(file).HasFlag(FileAttributes.ReadOnly);
+    }
+
+    /// <summary>Sets or clears the read-only flag of a file on disk (on Unix: its write permission).</summary>
+    public static void SetReadOnly(string path, bool readOnly)
+    {
+        if (IsInArchive(path)) throw new InvalidOperationException("Entries of an archive have no read-only flag.");
+        var attributes = File.GetAttributes(path);
+        File.SetAttributes(path, readOnly ? attributes | FileAttributes.ReadOnly : attributes & ~FileAttributes.ReadOnly);
+    }
+
     /// <summary>Files and folders directly inside a folder, an archive, or a folder inside an archive.</summary>
     public static IReadOnlyList<StoreEntry> ListChildren(string path)
     {
@@ -153,6 +171,10 @@ public static partial class FileStore
 
     public static void WriteAllText(string path, string text) =>
         WriteAllBytes(path, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(text));
+
+    /// <summary>Writes text with the given encoding (and its BOM, if it has one).</summary>
+    public static void WriteAllText(string path, string text, Text.TextEncoding encoding) =>
+        WriteAllBytes(path, Text.TextCodec.Encode(text, encoding));
 
     /// <summary>
     /// Writes a file. Inside an archive the archive is rebuilt in a temp file and then swapped in,

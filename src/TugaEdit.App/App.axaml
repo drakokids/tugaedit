@@ -16,6 +16,7 @@
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
     <!-- Text in every window inherits the UI font size. -->
     <Style Selector=":is(Window)">
       <Setter Property="FontSize" Value="{DynamicResource UiFontSize}" />

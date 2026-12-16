@@ -177,7 +177,7 @@ public static class DocxConverter
             {
                 switch (child)
                 {
-                    case Text t: text.Append(Encode(t.Text)); break;
+                    case DocumentFormat.OpenXml.Wordprocessing.Text t: text.Append(Encode(t.Text)); break;
                     case TabChar: text.Append("&emsp;"); break;
                     case Break: text.Append("<br>"); break;
                     case CarriageReturn: text.Append("<br>"); break;

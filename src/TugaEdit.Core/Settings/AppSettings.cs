@@ -19,6 +19,9 @@ public sealed class AppSettings
     /// <summary>Right-hand web/markdown preview panel visible.</summary>
     public bool ShowWebPreview { get; set; } = true;
 
+    /// <summary>Most rows read per result on the Database page (the rest is not fetched).</summary>
+    public int DbMaxRows { get; set; } = 1000;
+
     public const double MinFontSize = 8;
     public const double MaxFontSize = 40;
 
@@ -32,6 +35,9 @@ public sealed class AppSettings
     public double ConsoleFontSize { get; set; } = 13;
 
     public static double ClampFontSize(double size) => Math.Clamp(size, MinFontSize, MaxFontSize);
+
+    /// <summary>Start language servers (LSP) for the open files: definitions, problems, quick fixes, formatting.</summary>
+    public bool EnableLanguageServers { get; set; } = true;
 
     /// <summary>Bottom console panel visible.</summary>
     public bool ShowConsole { get; set; }
@@ -64,4 +70,10 @@ public sealed class ProjectState
     public string Root { get; set; } = "";
     public List<string> OpenFiles { get; set; } = [];
     public string? ActiveFile { get; set; }
+
+    /// <summary>Build/run profile chosen in the toolbar.</summary>
+    public string? RunProfile { get; set; }
+
+    /// <summary>Sidebar page: folder, commit, docs or database.</summary>
+    public string? SidebarMode { get; set; }
 }

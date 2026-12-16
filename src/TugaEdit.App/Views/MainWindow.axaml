@@ -5,6 +5,7 @@
         xmlns:vm="using:TugaEdit.App.ViewModels"
         xmlns:v="using:TugaEdit.App.Views"
         xmlns:models="using:TugaEdit.Core.Models"
+        xmlns:projects="using:TugaEdit.Core.Projects"
         xmlns:l="using:TugaEdit.App.Localization"
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="TugaEdit.App.Views.MainWindow"
@@ -24,6 +25,12 @@
     <DataTemplate DataType="vm:DocumentTabViewModel">
       <v:DocumentView />
     </DataTemplate>
+    <DataTemplate DataType="vm:GitHistoryTabViewModel">
+      <v:GitHistoryView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DbQueryTabViewModel">
+      <v:DbQueryView />
+    </DataTemplate>
   </Window.DataTemplates>
 
   <Window.Resources>
@@ -34,8 +41,52 @@
   </Window.Resources>
 
   <Window.Styles>
+    <Style Selector="Button.tool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="7,5" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.activity">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="Button.activity PathIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector="Button.activity.active">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="BorderThickness" Value="2,0,0,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}" />
+    </Style>
+    <Style Selector="Border.docLink:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListLowBrush}" />
+    </Style>
+    <Style Selector="Border.docLink StackPanel.docActions">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Border.docLink:pointerover StackPanel.docActions">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.tool:disabled PathIcon">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
     <Style Selector="TextBlock.preview">
       <Setter Property="FontStyle" Value="Italic" />
+    </Style>
+    <Style Selector="TextBlock.message">
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="FontStyle" Value="Italic" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="#D13438" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="MaxWidth" Value="240" />
     </Style>
     <Style Selector="TextBlock.sectionTitle">
       <Setter Property="Margin" Value="10,8,10,4" />
@@ -134,6 +185,31 @@
       </Button.Flyout>
     </Button>
 
+    <!-- Toolbar: build profile, Run, Build, Stop, configure (commands in .tugaedit/project.json) -->
+    <StackPanel x:Name="RunToolbar" DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" Margin="0,2,8,2">
+      <ComboBox x:Name="ProfileBox" ItemsSource="{Binding RunProfiles}" SelectedItem="{Binding ActiveRunProfile}"
+                MinWidth="110" MaxWidth="200" Padding="8,2" VerticalAlignment="Center" IsVisible="{Binding HasRunProfiles}"
+                ToolTip.Tip="{l:T Run_Profile}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="projects:RunProfile">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button x:Name="RunButton" Classes="tool" Command="{Binding RunCommand}" ToolTip.Tip="{l:T Run_RunTip}">
+        <PathIcon Width="12" Height="12" Foreground="#2EA043" Data="M8,5.14V19.14L19,12.14L8,5.14Z" />
+      </Button>
+      <Button x:Name="BuildButton" Classes="tool" Command="{Binding BuildCommand}" ToolTip.Tip="{l:T Run_BuildTip}">
+        <PathIcon Width="13" Height="13" Data="M22.7,19L13.6,9.9C14.5,7.6 14,4.9 12.1,3C10.1,1 7.1,0.6 4.7,1.7L9,6L6,9L1.6,4.7C0.4,7.1 0.9,10.1 2.9,12.1C4.8,14 7.5,14.5 9.8,13.6L18.9,22.7C19.3,23.1 19.9,23.1 20.3,22.7L22.6,20.4C23.1,20 23.1,19.3 22.7,19Z" />
+      </Button>
+      <Button x:Name="StopButton" Classes="tool" Command="{Binding StopCommand}" ToolTip.Tip="{l:T Run_StopTip}">
+        <PathIcon Width="11" Height="11" Foreground="#D13438" Data="M18,18H6V6H18V18Z" />
+      </Button>
+      <Button Classes="tool" Command="{Binding ConfigureRunCommand}" ToolTip.Tip="{l:T Run_Configure}">
+        <PathIcon Width="13" Height="13" Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+      </Button>
+    </StackPanel>
+
     <Menu>
       <MenuItem Header="{l:T Menu_File}">
         <MenuItem x:Name="NewMenuItem" Header="{l:T Menu_New}" Command="{Binding NewFileCommand}" />
@@ -154,6 +230,75 @@
         <MenuItem Header="{l:T Menu_Exit}" Click="OnExitClick" />
       </MenuItem>
 
+      <MenuItem x:Name="EditMenu" Header="{l:T Menu_Edit}">
+        <MenuItem Header="{l:T Edit_Undo}" Command="{Binding EditActionCommand}" CommandParameter="Undo" />
+        <MenuItem Header="{l:T Edit_Redo}" Command="{Binding EditActionCommand}" CommandParameter="Redo" />
+        <Separator />
+        <MenuItem Header="{l:T Edit_Cut}" Command="{Binding EditActionCommand}" CommandParameter="Cut" />
+        <MenuItem Header="{l:T Edit_Copy}" Command="{Binding EditActionCommand}" CommandParameter="Copy" />
+        <MenuItem Header="{l:T Edit_Paste}" Command="{Binding EditActionCommand}" CommandParameter="Paste" />
+        <MenuItem Header="{l:T Edit_SelectAll}" Command="{Binding EditActionCommand}" CommandParameter="SelectAll" />
+        <Separator />
+        <MenuItem Header="{l:T Edit_Find}" Command="{Binding EditActionCommand}" CommandParameter="Find" />
+        <MenuItem Header="{l:T Edit_Replace}" Command="{Binding EditActionCommand}" CommandParameter="Replace" />
+        <MenuItem Header="{l:T Edit_FindNext}" Command="{Binding EditActionCommand}" CommandParameter="FindNext" />
+        <MenuItem Header="{l:T Edit_FindPrevious}" Command="{Binding EditActionCommand}" CommandParameter="FindPrevious" />
+        <MenuItem x:Name="FindInFilesMenuItem" Header="{l:T Menu_FindInFiles}" Command="{Binding FindInFilesCommand}" />
+        <MenuItem x:Name="GoToLineMenuItem" Header="{l:T Menu_GoToLine}" Command="{Binding GoToLineCommand}" />
+        <Separator />
+        <MenuItem Header="{l:T Edit_ColumnMode}" Command="{Binding EditActionCommand}" CommandParameter="ToggleColumnMode" />
+        <MenuItem Header="{l:T Edit_Lines}">
+          <MenuItem Header="{l:T Edit_DuplicateLine}" Command="{Binding EditActionCommand}" CommandParameter="DuplicateLine" />
+          <MenuItem Header="{l:T Edit_DeleteLine}" Command="{Binding EditActionCommand}" CommandParameter="DeleteLine" />
+          <MenuItem Header="{l:T Edit_MoveLinesUp}" Command="{Binding EditActionCommand}" CommandParameter="MoveLinesUp" />
+          <MenuItem Header="{l:T Edit_MoveLinesDown}" Command="{Binding EditActionCommand}" CommandParameter="MoveLinesDown" />
+          <MenuItem Header="{l:T Edit_JoinLines}" Command="{Binding EditActionCommand}" CommandParameter="JoinLines" />
+          <Separator />
+          <MenuItem Header="{l:T Edit_RemoveEmptyLines}" Command="{Binding EditActionCommand}" CommandParameter="RemoveEmptyLines" />
+          <MenuItem Header="{l:T Edit_TrimTrailing}" Command="{Binding EditActionCommand}" CommandParameter="TrimTrailingWhitespace" />
+          <MenuItem Header="{l:T Edit_SortLines}" Command="{Binding EditActionCommand}" CommandParameter="SortLines" />
+          <MenuItem Header="{l:T Edit_SortLinesDesc}" Command="{Binding EditActionCommand}" CommandParameter="SortLinesDescending" />
+          <MenuItem Header="{l:T Edit_RemoveDuplicates}" Command="{Binding EditActionCommand}" CommandParameter="RemoveDuplicateLines" />
+        </MenuItem>
+        <MenuItem Header="{l:T Edit_Text}">
+          <MenuItem Header="{l:T Edit_UpperCase}" Command="{Binding EditActionCommand}" CommandParameter="UpperCase" />
+          <MenuItem Header="{l:T Edit_LowerCase}" Command="{Binding EditActionCommand}" CommandParameter="LowerCase" />
+          <MenuItem Header="{l:T Edit_TitleCase}" Command="{Binding EditActionCommand}" CommandParameter="TitleCase" />
+          <Separator />
+          <MenuItem Header="{l:T Edit_ToggleComment}" Command="{Binding EditActionCommand}" CommandParameter="ToggleComment" />
+          <MenuItem Header="{l:T Edit_Indent}" Command="{Binding EditActionCommand}" CommandParameter="Indent" />
+          <MenuItem Header="{l:T Edit_Outdent}" Command="{Binding EditActionCommand}" CommandParameter="Outdent" />
+        </MenuItem>
+      </MenuItem>
+
+      <MenuItem x:Name="CodeMenu" Header="{l:T Menu_Code}">
+        <MenuItem x:Name="GoToDefinitionMenuItem" Header="{l:T Code_GoToDefinition}" Command="{Binding GoToDefinitionCommand}" />
+        <MenuItem x:Name="FindReferencesMenuItem" Header="{l:T Code_FindReferences}" Command="{Binding FindReferencesCommand}" />
+        <MenuItem x:Name="NavigateBackMenuItem" Header="{l:T Code_Back}" Command="{Binding NavigateBackCommand}" />
+        <MenuItem x:Name="NavigateForwardMenuItem" Header="{l:T Code_Forward}" Command="{Binding NavigateForwardCommand}" />
+        <Separator />
+        <MenuItem x:Name="QuickFixMenuItem" Header="{l:T Code_QuickFix}" Command="{Binding QuickFixCommand}" />
+        <MenuItem x:Name="FormatDocumentMenuItem" Header="{l:T Code_FormatDocument}" Command="{Binding FormatDocumentCommand}" />
+        <MenuItem x:Name="FormatSelectionMenuItem" Header="{l:T Code_FormatSelection}" Command="{Binding FormatSelectionCommand}" />
+        <Separator />
+        <MenuItem x:Name="NextProblemMenuItem" Header="{l:T Code_NextProblem}" Command="{Binding NextProblemCommand}" />
+        <MenuItem x:Name="PreviousProblemMenuItem" Header="{l:T Code_PreviousProblem}" Command="{Binding PreviousProblemCommand}" />
+        <MenuItem x:Name="ProblemsMenuItem" Header="{l:T Code_Problems}" ToggleType="CheckBox"
+                  IsChecked="{Binding ShowProblems, Mode=OneWay}" Command="{Binding ToggleProblemsCommand}" />
+        <Separator />
+        <MenuItem Header="{l:T Code_RestartServers}" Command="{Binding RestartLanguageServersCommand}" />
+      </MenuItem>
+
+      <MenuItem x:Name="RunMenu" Header="{l:T Menu_Run}">
+        <MenuItem x:Name="RunMenuItem" Header="{l:T Run_Run}" Command="{Binding RunCommand}" />
+        <MenuItem x:Name="BuildMenuItem" Header="{l:T Run_Build}" Command="{Binding BuildCommand}" />
+        <MenuItem x:Name="StopMenuItem" Header="{l:T Run_Stop}" Command="{Binding StopCommand}" />
+        <Separator />
+        <MenuItem x:Name="ProfilesMenu" Header="{l:T Run_Profile}" IsEnabled="{Binding HasRunProfiles}" />
+        <MenuItem Header="{l:T Run_Configure}" Command="{Binding ConfigureRunCommand}" />
+      </MenuItem>
+      <MenuItem x:Name="MakeMenu" Header="_Make" IsVisible="{Binding HasMakeTargets}" />
+
       <MenuItem Header="{l:T Menu_View}">
         <MenuItem Header="{l:T Menu_ThemeLight}" ToggleType="Radio" GroupName="theme"
                   IsChecked="{Binding IsThemeLight, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="light" />
@@ -164,6 +309,9 @@
         <Separator />
         <MenuItem x:Name="WebPreviewMenuItem" Header="{l:T Menu_WebPreview}" ToggleType="CheckBox"
                   IsChecked="{Binding ShowWebPreview, Mode=OneWay}" Command="{Binding ToggleWebPreviewCommand}" />
+        <MenuItem x:Name="CompareWithHeadMenuItem" Header="{l:T Diff_CompareWithHead}" Command="{Binding CompareWithHeadCommand}" />
+        <MenuItem x:Name="FullScreenPreviewMenuItem" Header="{l:T WebPreview_FullScreen}" IsEnabled="{Binding HasWebPreview}"
+                  Click="OnFullScreenPreviewClick" />
         <MenuItem x:Name="ConsoleMenuItem" Header="{l:T Menu_Console}" ToggleType="CheckBox"
                   IsChecked="{Binding ShowConsole, Mode=OneWay}" Command="{Binding ToggleConsoleCommand}" />
         <MenuItem x:Name="NewConsoleMenuItem" Header="{l:T Console_New}" Command="{Binding NewConsoleCommand}" />
@@ -197,51 +345,231 @@
     <!-- Status bar -->
     <Border DockPanel.Dock="Bottom" Padding="8,3"
             Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
-      <Grid ColumnDefinitions="*,Auto">
+      <Grid ColumnDefinitions="*,Auto,Auto">
         <TextBlock Text="{Binding StatusText}" FontSize="{DynamicResource UiFontSizeSmall}" TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="1" Text="{Binding ActiveLanguageName}" FontSize="{DynamicResource UiFontSizeSmall}" Margin="16,0,0,0" />
+        <Button x:Name="ProblemCountsButton" Grid.Column="1" Content="{Binding ProblemCountsText}" Command="{Binding ToggleProblemsCommand}"
+                IsVisible="{Binding HasProblems}" Background="Transparent" Padding="6,0" MinHeight="0" Margin="16,0,0,0"
+                FontSize="{DynamicResource UiFontSizeSmall}" ToolTip.Tip="{l:T Code_Problems}" />
+        <TextBlock Grid.Column="2" Text="{Binding ActiveLanguageName}" FontSize="{DynamicResource UiFontSizeSmall}" Margin="16,0,0,0" />
       </Grid>
     </Border>
 
     <Grid x:Name="RootGrid" RowDefinitions="*,4,260">
-    <Grid x:Name="MainGrid" ColumnDefinitions="260,4,*,4,420">
-      <!-- Side bar: explorer + recent files -->
-      <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto,Auto">
-        <TextBlock Classes="sectionTitle" Text="{l:T Explorer_Title}" />
-        <TreeView Grid.Row="1" ItemsSource="{Binding ExplorerRoots}"
-                  SelectedItem="{Binding SelectedNode}"
-                  DoubleTapped="OnExplorerDoubleTapped">
-          <TreeView.ItemTemplate>
-            <TreeDataTemplate x:DataType="vm:FileNodeViewModel" ItemsSource="{Binding Children}">
-              <StackPanel Orientation="Horizontal" Spacing="5">
-                <PathIcon Data="{StaticResource ArchiveIcon}" Width="12" Height="12" Opacity="0.8"
-                          IsVisible="{Binding IsArchive}" />
-                <TextBlock Text="{Binding Name}" />
-              </StackPanel>
-            </TreeDataTemplate>
-          </TreeView.ItemTemplate>
-        </TreeView>
-        <TextBlock Grid.Row="1" Text="{l:T Explorer_Empty}" Margin="12" Opacity="0.6" TextWrapping="Wrap"
-                   IsVisible="{Binding !ExplorerRoots.Count}" />
+    <Grid x:Name="MainGrid" ColumnDefinitions="300,4,*,4,420">
+      <!-- Side bar: activity bar (Folder, Commit, Docs, Database) + the chosen page -->
+      <DockPanel Grid.Column="0">
+        <Border DockPanel.Dock="Left" Width="40" BorderThickness="0,0,1,0"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+          <StackPanel x:Name="ActivityBar" Spacing="2" Margin="0,4">
+            <Button x:Name="FolderModeButton" Classes="activity" Classes.active="{Binding IsFolderMode}"
+                    Command="{Binding ShowSidebarCommand}" CommandParameter="Folder" ToolTip.Tip="{l:T Sidebar_Folder}">
+              <PathIcon Data="{StaticResource FolderIcon}" />
+            </Button>
+            <Button x:Name="CommitModeButton" Classes="activity" Classes.active="{Binding IsCommitMode}"
+                    Command="{Binding ShowSidebarCommand}" CommandParameter="Commit" ToolTip.Tip="{l:T Sidebar_Commit}">
+              <PathIcon Data="M13,14C9.64,14 8.54,15.35 8.18,16.24C9.25,16.7 10,17.76 10,19A3,3 0 0,1 7,22A3,3 0 0,1 4,19C4,17.69 4.83,16.58 6,16.17V7.83C4.83,7.42 4,6.31 4,5A3,3 0 0,1 7,2A3,3 0 0,1 10,5C10,6.31 9.17,7.42 8,7.83V13.12C8.88,12.47 10.16,12 12,12C14.67,12 15.56,10.66 15.85,9.77C14.77,9.32 14,8.25 14,7A3,3 0 0,1 17,4A3,3 0 0,1 20,7C20,8.34 19.12,9.5 17.91,9.86C17.65,11.29 16.68,14 13,14M7,18A1,1 0 0,0 6,19A1,1 0 0,0 7,20A1,1 0 0,0 8,19A1,1 0 0,0 7,18M7,4A1,1 0 0,0 6,5A1,1 0 0,0 7,6A1,1 0 0,0 8,5A1,1 0 0,0 7,4M17,6A1,1 0 0,0 16,7A1,1 0 0,0 17,8A1,1 0 0,0 18,7A1,1 0 0,0 17,6Z" />
+            </Button>
+            <Button x:Name="DocsModeButton" Classes="activity" Classes.active="{Binding IsDocsMode}"
+                    Command="{Binding ShowSidebarCommand}" CommandParameter="Docs" ToolTip.Tip="{l:T Sidebar_Docs}">
+              <PathIcon Data="M18,2A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2H18M18,4H13V12L10.5,9.75L8,12V4H6V20H18V4Z" />
+            </Button>
+            <Button x:Name="DatabaseModeButton" Classes="activity" Classes.active="{Binding IsDatabaseMode}"
+                    Command="{Binding ShowSidebarCommand}" CommandParameter="Database" ToolTip.Tip="{l:T Sidebar_Database}">
+              <PathIcon Data="M12,3C7.58,3 4,4.79 4,7C4,9.21 7.58,11 12,11C16.42,11 20,9.21 20,7C20,4.79 16.42,3 12,3M4,9V12C4,14.21 7.58,16 12,16C16.42,16 20,14.21 20,12V9C20,11.21 16.42,13 12,13C7.58,13 4,11.21 4,9M4,14V17C4,19.21 7.58,21 12,21C16.42,21 20,19.21 20,17V14C20,16.21 16.42,18 12,18C7.58,18 4,16.21 4,14Z" />
+            </Button>
+          </StackPanel>
+        </Border>
 
-        <TextBlock Grid.Row="2" Classes="sectionTitle" Text="{l:T Recent_Title}" />
-        <ListBox x:Name="RecentList" Grid.Row="3" MaxHeight="220" ItemsSource="{Binding RecentFiles}"
-                 DoubleTapped="OnRecentDoubleTapped">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="models:RecentFile">
-              <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Path}">
-                <Panel Width="12" Height="12" VerticalAlignment="Center">
-                  <PathIcon Data="{StaticResource FolderIcon}" Width="12" Height="12" IsVisible="{Binding IsFolder}" />
-                  <PathIcon Data="{StaticResource FileIcon}" Width="12" Height="12" Opacity="0.7" IsVisible="{Binding !IsFolder}" />
-                </Panel>
-                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource UiFontSizeSmall}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Directory}" FontSize="{DynamicResource UiFontSizeTiny}" Opacity="0.5"
-                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
-              </StackPanel>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </Grid>
+        <Panel>
+          <!-- Folder: explorer + recent files -->
+          <Grid x:Name="FolderPage" RowDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding IsFolderMode}">
+            <TextBlock Classes="sectionTitle" Text="{l:T Explorer_Title}" />
+            <TreeView Grid.Row="1" ItemsSource="{Binding ExplorerRoots}"
+                      SelectedItem="{Binding SelectedNode}"
+                      DoubleTapped="OnExplorerDoubleTapped">
+              <TreeView.ItemTemplate>
+                <TreeDataTemplate x:DataType="vm:FileNodeViewModel" ItemsSource="{Binding Children}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <!-- Icon (config "icons" in file-types.json): colored folder, label badge or plain file -->
+                    <Panel Width="22" Height="14" VerticalAlignment="Center">
+                      <PathIcon Data="{StaticResource FolderIcon}" Width="15" Height="13" HorizontalAlignment="Left"
+                                Foreground="{Binding IconBrush}" IsVisible="{Binding ShowFolderIcon}" />
+                      <PathIcon Data="{StaticResource ArchiveIcon}" Width="13" Height="13" HorizontalAlignment="Left" Opacity="0.8"
+                                IsVisible="{Binding IsArchive}" />
+                      <Border Background="{Binding IconBrush}" CornerRadius="2" Height="12" MinWidth="13" Padding="2,0"
+                              HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding ShowBadge}">
+                        <TextBlock Text="{Binding IconLabel}" Foreground="{Binding IconLabelBrush}" FontSize="7.5"
+                                   FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <PathIcon Data="{StaticResource FileIcon}" Width="11" Height="13" HorizontalAlignment="Left" Opacity="0.55"
+                                IsVisible="{Binding ShowPlainIcon}" />
+                    </Panel>
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </TreeDataTemplate>
+              </TreeView.ItemTemplate>
+            </TreeView>
+            <TextBlock Grid.Row="1" Text="{l:T Explorer_Empty}" Margin="12" Opacity="0.6" TextWrapping="Wrap"
+                       IsVisible="{Binding !ExplorerRoots.Count}" />
+
+            <TextBlock Grid.Row="2" Classes="sectionTitle" Text="{l:T Recent_Title}" />
+            <ListBox x:Name="RecentList" Grid.Row="3" MaxHeight="220" ItemsSource="{Binding RecentFiles}"
+                     DoubleTapped="OnRecentDoubleTapped">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:RecentFile">
+                  <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Path}">
+                    <Panel Width="12" Height="12" VerticalAlignment="Center">
+                      <PathIcon Data="{StaticResource FolderIcon}" Width="12" Height="12" IsVisible="{Binding IsFolder}" />
+                      <PathIcon Data="{StaticResource FileIcon}" Width="12" Height="12" Opacity="0.7" IsVisible="{Binding !IsFolder}" />
+                    </Panel>
+                    <TextBlock Text="{Binding Name}" FontSize="{DynamicResource UiFontSizeSmall}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Directory}" FontSize="{DynamicResource UiFontSizeTiny}" Opacity="0.5"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+
+          <!-- Docs: the project's links (project.json "links") -->
+          <DockPanel x:Name="DocsPage" IsVisible="{Binding IsDocsMode}">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+              <TextBlock Classes="sectionTitle" Text="{l:T Sidebar_Docs}" />
+              <Button x:Name="AddLinkButton" Grid.Column="1" Classes="tool" Content="+" Padding="8,0" Margin="0,0,4,0"
+                      Command="{Binding AddLinkCommand}" ToolTip.Tip="{l:T Docs_Add}" />
+            </Grid>
+            <Panel>
+              <TextBlock Text="{l:T Docs_Empty}" Margin="12" Opacity="0.6" TextWrapping="Wrap" IsVisible="{Binding !HasDocLinks}" />
+              <ScrollViewer>
+                <ItemsControl x:Name="DocGroupsList" ItemsSource="{Binding DocGroups}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DocLinkGroup">
+                      <StackPanel Margin="0,0,0,6">
+                        <TextBlock Text="{Binding Title}" IsVisible="{Binding HasTitle}" Margin="10,6,8,2"
+                                   FontSize="{DynamicResource UiFontSizeTiny}" FontWeight="SemiBold" Opacity="0.6" />
+                        <ItemsControl ItemsSource="{Binding Links}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DocLinkViewModel">
+                              <Border Classes="docLink" Padding="8,3" Background="Transparent" ToolTip.Tip="{Binding Target}"
+                                      DoubleTapped="OnDocLinkDoubleTapped">
+                                <Border.ContextMenu>
+                                  <ContextMenu>
+                                    <MenuItem Header="{l:T Docs_Preview}" Command="{Binding Owner.PreviewLinkCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsUrl}" />
+                                    <MenuItem Header="{l:T Docs_OpenBrowser}" Command="{Binding Owner.OpenLinkCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsUrl}" />
+                                    <MenuItem Header="{l:T Docs_Reveal}" Command="{Binding Owner.RevealLinkCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsFolder}" />
+                                    <MenuItem Header="{l:T Docs_OpenSystem}" Command="{Binding Owner.OpenLinkCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsFolder}" />
+                                    <MenuItem Header="{l:T Docs_Copy}" Command="{Binding Owner.CopyLinkCommand}" CommandParameter="{Binding}" />
+                                    <Separator />
+                                    <MenuItem Header="{l:T Docs_Edit}" Command="{Binding Owner.EditLinkCommand}" CommandParameter="{Binding}" />
+                                    <MenuItem Header="{l:T Docs_MoveUp}" Command="{Binding Owner.MoveLinkUpCommand}" CommandParameter="{Binding}" />
+                                    <MenuItem Header="{l:T Docs_MoveDown}" Command="{Binding Owner.MoveLinkDownCommand}" CommandParameter="{Binding}" />
+                                    <MenuItem Header="{l:T Docs_Remove}" Command="{Binding Owner.RemoveLinkCommand}" CommandParameter="{Binding}" />
+                                  </ContextMenu>
+                                </Border.ContextMenu>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                  <Panel Width="16" VerticalAlignment="Center">
+                                    <PathIcon Width="12" Height="12" IsVisible="{Binding IsDocs}" Foreground="#42A5F5"
+                                              Data="M18,2A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2H18M18,4H13V12L10.5,9.75L8,12V4H6V20H18V4Z" />
+                                    <PathIcon Width="12" Height="12" IsVisible="{Binding IsFolder}" Foreground="#E8A33D" Data="{StaticResource FolderIcon}" />
+                                    <PathIcon Width="12" Height="12" IsVisible="{Binding IsApp}" Foreground="#2EA043"
+                                              Data="M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z" />
+                                  </Panel>
+                                  <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource UiFontSizeSmall}" />
+                                    <TextBlock Text="{Binding Target}" TextTrimming="CharacterEllipsis" Opacity="0.5" FontSize="{DynamicResource UiFontSizeTiny}" />
+                                  </StackPanel>
+                                  <StackPanel Grid.Column="2" Orientation="Horizontal" Classes="docActions">
+                                    <Button Classes="tool" Padding="4,2" ToolTip.Tip="{l:T Docs_Preview}" IsVisible="{Binding IsUrl}"
+                                            Command="{Binding Owner.PreviewLinkCommand}" CommandParameter="{Binding}">
+                                      <PathIcon Width="11" Height="11" Data="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z" />
+                                    </Button>
+                                    <Button Classes="tool" Padding="4,2" ToolTip.Tip="{l:T Docs_Open}"
+                                            Command="{Binding Owner.OpenLinkCommand}" CommandParameter="{Binding}">
+                                      <PathIcon Width="11" Height="11" Data="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z" />
+                                    </Button>
+                                  </StackPanel>
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Panel>
+          </DockPanel>
+
+          <!-- Commit and Database: next phases -->
+          <DockPanel IsVisible="{Binding IsCommitMode}">
+            <TextBlock DockPanel.Dock="Top" Classes="sectionTitle" Text="{l:T Sidebar_Commit}" />
+            <Panel>
+              <TextBlock Text="{l:T Git_NoFolder}" Margin="12" Opacity="0.6" TextWrapping="Wrap"
+                         IsVisible="{Binding ActiveGit, Converter={x:Static ObjectConverters.IsNull}}" />
+              <v:GitPanel x:Name="GitPage" DataContext="{Binding ActiveGit}"
+                          IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ActiveGit, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Panel>
+          </DockPanel>
+          <!-- Database: the project's connections (project.json "databases") as a schema tree -->
+          <DockPanel x:Name="DatabasePage" IsVisible="{Binding IsDatabaseMode}">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+              <TextBlock Classes="sectionTitle" Text="{l:T Sidebar_Database}" />
+              <Button x:Name="AddDbButton" Grid.Column="1" Classes="tool" Content="+" Padding="8,0" Margin="0,0,4,0"
+                      Command="{Binding AddDbConnectionCommand}" ToolTip.Tip="{l:T Db_Add}" />
+            </Grid>
+            <Panel>
+              <TextBlock Text="{l:T Db_EmptyList}" Margin="12" Opacity="0.6" TextWrapping="Wrap" IsVisible="{Binding !HasDbConnections}" />
+              <TreeView x:Name="DbTree" ItemsSource="{Binding DbConnections}" DoubleTapped="OnDbTreeDoubleTapped">
+                <TreeView.Styles>
+                  <Style Selector="TreeViewItem" x:DataType="vm:DbNodeViewModel">
+                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                    <Setter Property="MinHeight" Value="22" />
+                    <Setter Property="Padding" Value="0" />
+                  </Style>
+                </TreeView.Styles>
+                <TreeView.ItemTemplate>
+                  <TreeDataTemplate DataType="vm:DbNodeViewModel" ItemsSource="{Binding Children}">
+                    <Border Background="Transparent" ToolTip.Tip="{Binding Detail}">
+                      <Border.ContextMenu>
+                        <ContextMenu IsVisible="{Binding HasName}">
+                          <MenuItem Header="{l:T Db_NewQuery}" Command="{Binding Owner.NewDbQueryCommand}" CommandParameter="{Binding}" IsVisible="{Binding !IsMessage}" />
+                          <MenuItem Header="{l:T Db_OpenTable}" Command="{Binding Owner.OpenDbTableCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsTableOrView}" />
+                          <MenuItem Header="{l:T Db_Refresh}" Command="{Binding Owner.RefreshDbNodeCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsExpandable}" />
+                          <MenuItem Header="{l:T Db_CopyName}" Command="{Binding Owner.CopyDbNameCommand}" CommandParameter="{Binding}" IsVisible="{Binding !IsConnection}" />
+                          <Separator IsVisible="{Binding IsConnection}" />
+                          <MenuItem Header="{l:T Db_Edit}" Command="{Binding Owner.EditDbConnectionCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsConnection}" />
+                          <MenuItem Header="{l:T Db_ForgetPassword}" Command="{Binding Owner.ForgetDbPasswordCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsConnection}" />
+                          <MenuItem Header="{l:T Db_Remove}" Command="{Binding Owner.RemoveDbConnectionCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsConnection}" />
+                        </ContextMenu>
+                      </Border.ContextMenu>
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Panel Width="14" VerticalAlignment="Center">
+                          <PathIcon Width="12" Height="12" IsVisible="{Binding IsConnection}" Foreground="#42A5F5"
+                                    Data="M12,3C7.58,3 4,4.79 4,7C4,9.21 7.58,11 12,11C16.42,11 20,9.21 20,7C20,4.79 16.42,3 12,3M4,9V12C4,14.21 7.58,16 12,16C16.42,16 20,14.21 20,12V9C20,11.21 16.42,13 12,13C7.58,13 4,11.21 4,9M4,14V17C4,19.21 7.58,21 12,21C16.42,21 20,19.21 20,17V14C20,16.21 16.42,18 12,18C7.58,18 4,16.21 4,14Z" />
+                          <PathIcon Width="12" Height="12" IsVisible="{Binding IsSchema}" Foreground="#E8A33D" Data="{StaticResource FolderIcon}" />
+                          <PathIcon Width="12" Height="12" IsVisible="{Binding IsFolder}" Foreground="#9E9E9E" Data="{StaticResource FolderIcon}" />
+                          <PathIcon Width="12" Height="12" IsVisible="{Binding IsTable}" Foreground="#2EA043"
+                                    Data="M5,4H19A2,2 0 0,1 21,6V18A2,2 0 0,1 19,20H5A2,2 0 0,1 3,18V6A2,2 0 0,1 5,4M5,8V12H11V8H5M13,8V12H19V8H13M5,14V18H11V14H5M13,14V18H19V14H13Z" />
+                          <PathIcon Width="12" Height="12" IsVisible="{Binding IsView}" Foreground="#8E6CC9"
+                                    Data="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z" />
+                          <PathIcon Width="10" Height="10" IsVisible="{Binding IsColumn}" Foreground="#8A8A8A" Data="M8,2H16V22H8V2Z" />
+                          <PathIcon Width="11" Height="11" IsVisible="{Binding IsIndex}" Foreground="#C79A2A"
+                                    Data="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z" />
+                        </Panel>
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeSmall}"
+                                   Classes.message="{Binding IsMessage}" Classes.error="{Binding IsError}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" VerticalAlignment="Center" Opacity="0.5" FontSize="{DynamicResource UiFontSizeTiny}"
+                                   IsVisible="{Binding !IsConnection}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Border>
+                  </TreeDataTemplate>
+                </TreeView.ItemTemplate>
+              </TreeView>
+            </Panel>
+          </DockPanel>
+        </Panel>
+      </DockPanel>
 
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
 
@@ -277,10 +605,15 @@
       <DockPanel x:Name="PreviewPanel" Grid.Column="4">
         <Border DockPanel.Dock="Top" Padding="10,4"
                 BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-          <Grid ColumnDefinitions="*,Auto">
+          <Grid ColumnDefinitions="*,Auto,Auto">
             <TextBlock Text="{l:T WebPreview_Title}" FontSize="{DynamicResource UiFontSizeTiny}" FontWeight="SemiBold" Opacity="0.7"
                        VerticalAlignment="Center" />
-            <Button Grid.Column="1" Content="✕" Padding="6,0" FontSize="{DynamicResource UiFontSizeTiny}" Background="Transparent"
+            <!-- Full screen, to show the preview to someone -->
+            <Button x:Name="FullScreenPreviewButton" Grid.Column="1" Padding="6,2" Background="Transparent"
+                    ToolTip.Tip="{l:T WebPreview_FullScreen}" IsEnabled="{Binding HasWebPreview}" Click="OnFullScreenPreviewClick">
+              <PathIcon Width="11" Height="11" Data="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z" />
+            </Button>
+            <Button Grid.Column="2" Content="✕" Padding="6,0" FontSize="{DynamicResource UiFontSizeTiny}" Background="Transparent"
                     ToolTip.Tip="{l:T WebPreview_Hide}" Command="{Binding HideWebPreviewCommand}" />
           </Grid>
         </Border>
@@ -296,6 +629,7 @@
     <!-- Bottom console (multiple shell tabs) -->
     <GridSplitter x:Name="ConsoleSplitter" Grid.Row="1" ResizeDirection="Rows" />
     <v:ConsolePanel x:Name="ConsoleView" Grid.Row="2" DataContext="{Binding Console}" />
+    <v:ProblemsPanel x:Name="ProblemsView" Grid.Row="2" IsVisible="False" />
     </Grid>
   </DockPanel>
 </Window>

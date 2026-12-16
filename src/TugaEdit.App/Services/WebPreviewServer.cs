@@ -84,7 +84,8 @@ public sealed class WebPreviewServer : IDisposable
             var (status, contentType, body) = await BuildResponseAsync(ctx.Request);
             response.StatusCode = status;
             response.ContentType = contentType;
-            response.Headers["Cache-Control"] = "no-store";
+            // The bundled scripts never change within a version: let the web view cache them.
+            response.Headers["Cache-Control"] = ctx.Request.Url!.AbsolutePath.StartsWith(AssetPrefix) ? "max-age=86400" : "no-store";
             response.ContentLength64 = body.Length;
             await response.OutputStream.WriteAsync(body);
         }
@@ -101,6 +102,10 @@ public sealed class WebPreviewServer : IDisposable
 
     private async Task<(int Status, string ContentType, byte[] Body)> BuildResponseAsync(HttpListenerRequest request)
     {
+        if (request.Url!.AbsolutePath == MermaidPath) return MermaidScript();
+        // Full-screen window's "Esc" signal; normally cancelled before it gets here.
+        if (request.Url.AbsolutePath == Views.PresentationWindow.ExitPath) return (204, "text/plain", []);
+
         var segments = request.Url!.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
         string? root;
         lock (_lock) root = segments.Length > 0 ? _roots.GetValueOrDefault(segments[0]) : null;
@@ -178,6 +183,42 @@ public sealed class WebPreviewServer : IDisposable
         }
     }
 
+    // ---- mermaid: ```mermaid blocks (Markdig renders them as <div class="mermaid">) are drawn by mermaid.js,
+    //      bundled with the app so it works offline.
+
+    private const string AssetPrefix = "/__tugaedit/";
+    public const string MermaidPath = AssetPrefix + "mermaid.min.js";
+    private static byte[]? _mermaid;
+
+    private static (int, string, byte[]) MermaidScript()
+    {
+        if (_mermaid is null)
+        {
+            using var stream = typeof(WebPreviewServer).Assembly.GetManifestResourceStream("web.mermaid.min.js");
+            if (stream is null) return NotFound();
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            _mermaid = copy.ToArray();
+        }
+        return (200, "text/javascript; charset=utf-8", _mermaid);
+    }
+
+    /// <summary>Script tags for pages that contain mermaid diagrams (nothing otherwise).</summary>
+    private static string MermaidScripts(string bodyHtml, bool dark) =>
+        !bodyHtml.Contains("class=\"mermaid\"") ? "" : $$"""
+            <script src="{{MermaidPath}}"></script>
+            <script>
+              mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: '{{(dark ? "dark" : "default")}}' });
+              mermaid.run({ querySelector: '.mermaid', suppressErrors: false }).catch(function (e) {
+                // A broken diagram shows its error instead of a blank space.
+                document.querySelectorAll('.mermaid:not([data-processed])').forEach(function (el) {
+                  el.classList.add('mermaid-error');
+                  el.setAttribute('title', String(e && e.message || e));
+                });
+              });
+            </script>
+            """;
+
     private static string MarkdownPage(string bodyHtml, string title, bool dark) => $$"""
         <!DOCTYPE html>
         <html><head><meta charset="utf-8"><title>{{WebUtility.HtmlEncode(title)}}</title>
@@ -197,8 +238,11 @@ public sealed class WebPreviewServer : IDisposable
           table { border-collapse: collapse; }
           th, td { border: 1px solid {{(dark ? "#3C3C3C" : "#D1D9E0")}}; padding: 6px 12px; }
           img { max-width: 100%; }
+          .mermaid { margin: 16px 0; text-align: center; }
+          .mermaid-error { white-space: pre; text-align: left; font-family: Menlo, Consolas, monospace; font-size: 13px;
+                           color: {{(dark ? "#F48771" : "#CF222E")}}; border-left: 3px solid currentColor; padding-left: 12px; }
         </style></head>
-        <body>{{bodyHtml}}</body></html>
+        <body>{{bodyHtml}}{{MermaidScripts(bodyHtml, dark)}}</body></html>
         """;
 
     private static string MessagePage(string title, string? detail, bool dark) => $"""

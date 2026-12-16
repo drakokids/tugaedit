@@ -11,5 +11,12 @@
     <PackageReference Include="bblanchon.PDFium.macOS" />
     <PackageReference Include="bblanchon.PDFium.Win32" />
     <PackageReference Include="bblanchon.PDFium.Linux" />
+    <!-- Database page: SQLite, MySQL/MariaDB, PostgreSQL/CockroachDB, SQL Server. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="MySqlConnector" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <!-- Tree editor (JSON / XML are parsed by hand, to know every position). -->
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 </Project>

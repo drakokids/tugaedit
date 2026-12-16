@@ -37,6 +37,25 @@ internal static class Migrator
         """
         ALTER TABLE recent_files ADD COLUMN is_folder INTEGER NOT NULL DEFAULT 0;
         """,
+
+        // v3: the Database page — passwords (never in project.json) and query history, per project + connection
+        """
+        CREATE TABLE db_passwords (
+            project    TEXT NOT NULL,
+            connection TEXT NOT NULL,
+            password   TEXT NOT NULL,
+            PRIMARY KEY (project, connection)
+        );
+
+        CREATE TABLE db_query_history (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            project    TEXT    NOT NULL,
+            connection TEXT    NOT NULL,
+            sql        TEXT    NOT NULL,
+            ran_at     INTEGER NOT NULL   -- unix ms
+        );
+        CREATE INDEX ix_db_query_history ON db_query_history(project, connection, id DESC);
+        """,
     ];
 
     public static int LatestVersion => Steps.Length;

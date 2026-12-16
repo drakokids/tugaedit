@@ -53,6 +53,7 @@ public partial class ConsolePanel : UserControl
             vm.Sessions.CollectionChanged += (_, args) => OnSessionsChanged(vm, args);
             vm.PropertyChanged += (_, args) => OnViewModelPropertyChanged(vm, args);
             vm.ClearRequested += OnClearRequested;
+            vm.InputRequested += OnInputRequested;
             foreach (var session in vm.Sessions) AddTerminal(vm, session);
         }
         ShowActive();
@@ -111,14 +112,21 @@ public partial class ConsolePanel : UserControl
 
     private static async Task StartAsync(ConsoleSessionViewModel session, TerminalControl terminal)
     {
-        session.Title = $"{Shell.DisplayName} {session.Number}";
+        if (!session.IsTask) session.Title = $"{Shell.DisplayName} {session.Number}";
         try
         {
             await terminal.StartSessionAsync(new PtyTransportOptions(
                 Command: Shell.Command,
                 WorkingDirectory: session.WorkingDirectory,
-                Environment: null,
+                Environment: MergedEnvironment(session.Environment),
                 Dimensions: new TerminalSessionDimensions(120, 30, 1200, 600)));
+
+            // Task tab: type the command (the shell reads it as soon as it is ready).
+            if (session.PendingCommand is { } command)
+            {
+                session.PendingCommand = null;
+                terminal.SendInput(command + "\r");
+            }
         }
         catch (Exception e)
         {
@@ -148,6 +156,56 @@ public partial class ConsolePanel : UserControl
 
         if (active is not null && _terminals.TryGetValue(active, out var current))
             Dispatcher.UIThread.Post(() => current.Focus());
+    }
+
+    /// <summary>The app's environment plus the profile's variables (null = inherit as is).</summary>
+    private static IReadOnlyDictionary<string, string>? MergedEnvironment(IReadOnlyDictionary<string, string>? extra)
+    {
+        if (extra is null || extra.Count == 0) return null;
+        var env = new Dictionary<string, string>();
+        foreach (System.Collections.DictionaryEntry entry in System.Environment.GetEnvironmentVariables())
+            env[(string)entry.Key] = (string?)entry.Value ?? "";
+        foreach (var (key, value) in extra) env[key] = value;
+        return env;
+    }
+
+    private async void OnInputRequested(object? sender, ConsoleInputEventArgs e)
+    {
+        if (!_terminals.TryGetValue(e.Session, out var terminal)) return;
+        try
+        {
+            if (e.Interrupt)
+            {
+                if (e.Text.Length == 0)
+                {
+                    terminal.SendInput("\u0003");           // Ctrl+C
+                }
+                else
+                {
+                    // Shells drop what was typed before they are back at the prompt: wait for the shell to
+                    // answer the interrupt (it prints ^C and a new prompt), then a moment more.
+                    var answered = new TaskCompletionSource();
+                    void OnDataReceived(object? s, TerminalDataEventArgs _) => answered.TrySetResult();
+                    terminal.DataReceived += OnDataReceived;
+                    try
+                    {
+                        terminal.SendInput("\u0003");
+                        await Task.WhenAny(answered.Task, Task.Delay(2000));
+                        await Task.Delay(250);
+                    }
+                    finally
+                    {
+                        terminal.DataReceived -= OnDataReceived;
+                    }
+                }
+            }
+            if (e.Text.Length > 0) terminal.SendInput(e.Text);
+            terminal.Focus();
+        }
+        catch (Exception)
+        {
+            // Shell already gone.
+        }
     }
 
     private void OnClearRequested(object? sender, EventArgs e)

@@ -29,6 +29,12 @@ public abstract partial class TabViewModel : ViewModelBase, IDisposable
 
     public string? ToolTip => FilePath;
 
+    /// <summary>
+    /// A file as it was in a git commit (history): read-only, never saved, not reopened at startup and
+    /// not "the" tab of its path.
+    /// </summary>
+    public virtual bool IsSnapshot => false;
+
     private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RefreshTexts();
 
     /// <summary>Re-raises change notifications for translated texts after a language switch.</summary>

@@ -24,6 +24,13 @@
 
     <!-- Data -->
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <!-- Database page (projects' own databases) -->
+    <PackageVersion Include="MySqlConnector" Version="2.6.2" />
+    <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageVersion Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <!-- Tree editor: YAML parser with positions (marks) -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
 
     <!-- Tests -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

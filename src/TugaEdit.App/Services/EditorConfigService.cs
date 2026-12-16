@@ -21,7 +21,9 @@ public sealed record EditorStyle(
     IBrush Selection,
     int TabSize,
     bool UseSpaces,
-    bool WordWrap);
+    bool WordWrap,
+    string? LineComment = null,
+    (string Open, string Close)? BlockComment = null);
 
 /// <summary>
 /// Reads the editor configuration files (config/languages.json, config/themes/*.json, config/syntax/*.xshd).
@@ -102,7 +104,9 @@ public sealed class EditorConfigService
             Selection: Brush(theme.Editor.Selection, dark ? "#264F78" : "#ADD6FF"),
             TabSize: lang?.TabSize ?? d.TabSize ?? 4,
             UseSpaces: lang?.UseSpaces ?? d.UseSpaces ?? true,
-            WordWrap: lang?.WordWrap ?? d.WordWrap ?? false);
+            WordWrap: lang?.WordWrap ?? d.WordWrap ?? false,
+            LineComment: string.IsNullOrEmpty(lang?.LineComment) ? null : lang.LineComment,
+            BlockComment: lang?.BlockComment is [var open, var close] ? (open, close) : null);
     }
 
     private IHighlightingDefinition? GetHighlighting(LanguageEntry lang, bool dark, ThemeFile theme)
@@ -222,7 +226,12 @@ public sealed class EditorConfigService
         public bool? WordWrap { get; set; }
         public string? FontFamily { get; set; }
         public double? FontSize { get; set; }
+        public string? LineComment { get; set; }
+        public string[]? BlockComment { get; set; }
         public Dictionary<string, TokenStyle>? Colors { get; set; }
+
+        /// <summary>Language servers (LSP) for this language; none = no definitions / problems / quick fixes.</summary>
+        public List<TugaEdit.Core.Lsp.LspServerConfig>? LanguageServers { get; set; }
     }
 
     public sealed class ThemeFile

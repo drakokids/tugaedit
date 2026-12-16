@@ -50,6 +50,13 @@ public partial class App : Application
                 vm.StatusText = Loc.Instance.Format("Status_ConfigKept", string.Join(", ", seeded.KeptEdited));
             desktop.MainWindow = window;
             desktop.Exit += (_, _) => Services.GetRequiredService<WebPreviewServer>().Dispose();
+            desktop.Exit += (_, _) =>
+            {
+                // shutdown/exit to every language server (briefly), then whatever is left is killed
+                var lsp = Services.GetRequiredService<TugaEdit.Core.Lsp.LspManager>();
+                Task.Run(lsp.StopAllAsync).Wait(TimeSpan.FromSeconds(2));
+                lsp.Dispose();
+            };
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -64,12 +71,14 @@ public partial class App : Application
         services.AddSingleton<ISettingsRepository, SettingsRepository>();
         services.AddSingleton<IRecentFilesRepository, RecentFilesRepository>();
         services.AddSingleton<IFileHistoryRepository, FileHistoryRepository>();
+        services.AddSingleton<IDbSecretsRepository, DbSecretsRepository>();
         services.AddSingleton<SettingsService>();
 
         // Editor / files
         services.AddSingleton<FileTypeRegistry>();
         services.AddSingleton<EditorConfigService>();
         services.AddSingleton<WebPreviewServer>();
+        services.AddSingleton(_ => new TugaEdit.Core.Lsp.LspManager());
 
         // UI
         services.AddSingleton<IDialogService, DialogService>();

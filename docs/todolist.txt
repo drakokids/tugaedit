@@ -1,0 +1,35 @@
+No editor de texto, colocar icons em cima para:
+    Ver apenas texto, apenas GUI, Apenas Preview, TExto + Preview, Gui + Preview
+No editor ter um novo modo "GUI":
+    Este modo permite editar os ficheiros de forma gráfica;
+    No caso de ficheiros possiveis de árvore: xml, json, yaml;
+        visualizador em árvore, drag & drop, inlocal edit for params;
+    No caso de ficheiro de programacao com procedures e functions:
+        visualizador em caixas, drag & drop, inlocal edit for code portion
+Na lateral da APP ter vários modos:
+    Folder-permite ver a pasta com files como hoje e editar os ficheiros;
+    Commit- ve lista com ficheiros alterados por commitar;
+            pode editar files como no anterior, mas tem o acréscimo de
+            podermos ver as alteracoes anterior/agora
+            Podemos ainda selecionar para fazer commit.
+            E tem ainda um GUI para vermos em árvore o historico do GIT
+            Podemos de forma visual pedir acoes de GIT
+    Docs- TEm acesso a documentacao e links externos do projeto;
+            podemos adicionar url's para copy/preview/open
+            podemos adicionar links para pastas locais
+            podemos adicionar endereços url que usamos para testar a APP
+    BD- Página que permite ligar a uma BD e fazer queries
+Colocar na barra de cima icons e tambem no menu a possibilidade de compilar e executar a app ( comandos configuraveis )
+Ao abrir uma pasta procurar por ficheiros make:
+    Vai ler os ficheiros e adicionar ao menu "make"
+    Os vários modos de make aparecem agrupados no menu para poderem ser chamados a pedido
+Criar um menu "Edit"
+    A aplicacao vai suportar coisas como:
+        Replace, Find, copy, paste, undo, clean empty lines, column mode edit, and so on
+Ao editar quero perceber chamadas a funcoes que estao noutros files e clicar na funcao abrindo o ficheiro destino e saltando para essa funcao
+Linter - Quero poder suportar linter e ver/aplicar regras nos ficheiros
+No editor quero ter no bottom do mesmo informacao sobre o file (linhas, caracteres, empty lines)
+Criar um manual para a aplicacao
+Quero poder identificar e mudar por ficheiro, e colocar em baixo do file:
+    Line Feed chars, File Encoding, Indentacao (quantos spaces), ReadOnly
+No navegador de ficheiros quero ter icons conforme o tipo de ficheiro

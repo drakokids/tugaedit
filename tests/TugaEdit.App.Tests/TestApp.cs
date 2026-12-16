@@ -19,6 +19,10 @@ public sealed class TestApp : Application
         {
             Source = new Uri("avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml"),
         });
+        Styles.Add(new StyleInclude(new Uri("avares://TugaEdit.App.Tests"))
+        {
+            Source = new Uri("avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"),
+        });
     }
 }
 
@@ -31,6 +35,11 @@ public static class TestAppBuilder
             Directory.CreateTempSubdirectory("tugaedit-tests-data").FullName);
     }
 
+    /// <summary>Folder for screenshots (TUGAEDIT_TEST_SCREENSHOTS): renders for real with Skia (slower).</summary>
+    public static string? ScreenshotDir => Environment.GetEnvironmentVariable("TUGAEDIT_TEST_SCREENSHOTS");
+
     public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<TestApp>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        ScreenshotDir is null
+            ? AppBuilder.Configure<TestApp>().UseHeadless(new AvaloniaHeadlessPlatformOptions())
+            : AppBuilder.Configure<TestApp>().UseSkia().UseHarfBuzz().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }

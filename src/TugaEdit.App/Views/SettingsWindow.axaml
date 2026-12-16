@@ -8,6 +8,9 @@
         Width="760" Height="620" MinWidth="560" MinHeight="400"
         WindowStartupLocation="CenterOwner">
   <Window.Styles>
+    <Style Selector="TextBlock.problem">
+      <Setter Property="Foreground" Value="IndianRed" />
+    </Style>
     <Style Selector="TextBlock.h2">
       <Setter Property="FontSize" Value="{DynamicResource UiFontSizeLarge}" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -68,6 +71,33 @@
           <TextBox Text="{Binding PhpExecutable}" />
           <Button Grid.Column="1" Content="{l:T Settings_Browse}" Command="{Binding BrowsePhpCommand}" />
         </Grid>
+
+        <!-- Language servers (LSP) -->
+        <TextBlock Classes="h2" Text="{l:T Lsp_Title}" />
+        <TextBlock Classes="help" Text="{l:T Lsp_Help}" />
+        <CheckBox x:Name="EnableLspCheckBox" Content="{l:T Lsp_Enable}" IsChecked="{Binding EnableLanguageServers}" />
+        <TextBlock Classes="help" Text="{l:T Lsp_NoneYet}" IsVisible="{Binding !HasLanguageServerRows}" />
+        <ItemsControl x:Name="LspServersList" ItemsSource="{Binding LanguageServers}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LspServerRowViewModel">
+              <Grid ColumnDefinitions="130,*,Auto" Margin="0,3" ColumnSpacing="6">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Language}" Opacity="0.6" FontSize="{DynamicResource UiFontSizeTiny}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding StateText}" Classes.problem="{Binding IsProblem}" />
+                  <SelectableTextBlock Text="{Binding Message}" TextWrapping="Wrap" Opacity="0.7" MaxHeight="80"
+                                       FontSize="{DynamicResource UiFontSizeTiny}"
+                                       IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Text="{Binding Root}" Opacity="0.5" FontSize="{DynamicResource UiFontSizeTiny}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="{l:T Lsp_Restart}" Command="{Binding RestartCommand}" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="{l:T Lsp_RestartAll}" Command="{Binding RestartLanguageServersCommand}" IsVisible="{Binding HasLanguageServerRows}" />
 
         <!-- Editor configuration files -->
         <TextBlock Classes="h2" Text="{l:T Settings_EditorConfig}" />

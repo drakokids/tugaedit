@@ -10,30 +10,38 @@
   // "extensions" aceita extensões (".go"), extensões compostas (".webp.import") e nomes exatos ("go.mod").
   // Ordem de procura: nome exato do ficheiro, depois a extensão mais comprida que encaixa.
   // e as do tema: tabSize, useSpaces, wordWrap, fontFamily, fontSize.
+  // "lineComment" / "blockComment": usados em Editar > Comentar/descomentar, ex.: "lineComment": "//", "blockComment": ["/*", "*/"].
+  // "languageServers": servidores LSP (ir para a definição, referências, erros, correções, formatar). Cada um:
+  //   "command" (procurado no PATH e nas pastas habituais: ~/go/bin, Homebrew, npm/nvm, ~/.local/bin…), "args",
+  //   "rootMarkers" (ficheiros que marcam a raiz do projeto, ex.: "go.mod"), "settings" (respondidos a
+  //   workspace/configuration, ex.: { "gopls": { "staticcheck": true } }), "initializationOptions", "env",
+  //   "languageIds" (extensão → id LSP) e "formatOnSave". Pode haver vários por linguagem, por exemplo um linter:
+  //   { "command": "golangci-lint-langserver", "initializationOptions": { "command": ["golangci-lint", "run", "--output.json.path=stdout", "--show-stats=false"] } }
+  //   Se o programa não estiver instalado a linguagem funciona na mesma, sem estas funções.
   // "colors" sobrepõe as cores do tema só para esta linguagem, ex.: "colors": { "Keyword": { "foreground": "#FF0000", "bold": true } }
   "languages": [
-    { "id": "go",         "name": "Go",         "extensions": [".go"],                                  "syntax": "go.xshd",         "useSpaces": false },
-    { "id": "pascal",     "name": "Pascal",     "extensions": [".pas", ".pp", ".dpr", ".lpr", ".inc"],  "syntax": "pascal.xshd",     "tabSize": 2 },
-    { "id": "c",          "name": "C",          "extensions": [".c", ".h"],                             "syntax": "c.xshd" },
-    { "id": "cpp",        "name": "C++",        "extensions": [".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx", ".ino"], "syntax": "cpp.xshd" },
-    { "id": "csharp",     "name": "C#",         "extensions": [".cs", ".csx"],                          "syntax": "csharp.xshd" },
-    { "id": "java",       "name": "Java",       "extensions": [".java", ".kt", ".kts"],                 "syntax": "java.xshd" },
-    { "id": "javascript", "name": "JavaScript", "extensions": [".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"], "syntax": "javascript.xshd", "tabSize": 2 },
-    { "id": "css",        "name": "CSS",        "extensions": [".css", ".scss", ".less"],               "syntax": "css.xshd",        "tabSize": 2 },
-    { "id": "html",       "name": "HTML",       "extensions": [".html", ".htm", ".xhtml", ".vue"],      "syntax": "html.xshd",       "tabSize": 2 },
-    { "id": "php",        "name": "PHP",        "extensions": [".php", ".phtml"],                       "syntax": "php.xshd" },
-    { "id": "json",       "name": "JSON",       "extensions": [".json", ".jsonc", "composer.lock", "flake.lock", "Pipfile.lock", "package.resolved", ".code-workspace"], "syntax": "json.xshd", "tabSize": 2 },
-    { "id": "xml",        "name": "XML",        "extensions": [".xml", ".xaml", ".axaml", ".csproj", ".props", ".targets", ".xshd", ".plist", ".sln"], "syntax": "xml.xshd", "tabSize": 2 },
-    { "id": "markdown",   "name": "Markdown",   "extensions": [".md", ".markdown"],                     "syntax": "markdown.xshd",   "wordWrap": true },
-    { "id": "python",     "name": "Python",     "extensions": [".py", ".pyw"],                          "syntax": "python.xshd" },
-    { "id": "sql",        "name": "SQL",        "extensions": [".sql"],                                 "syntax": "sql.xshd" },
-    { "id": "shell",      "name": "Shell",      "extensions": [".sh", ".bash", ".zsh"],                 "syntax": "shell.xshd",      "tabSize": 2 },
-    { "id": "yaml",       "name": "YAML",       "extensions": [".yml", ".yaml", "yarn.lock", "pubspec.lock", "Podfile.lock"], "syntax": "yaml.xshd", "tabSize": 2 },
-    { "id": "ini",        "name": "INI",        "extensions": [".ini", ".cfg", ".conf", ".editorconfig", ".desktop", ".properties", ".gitconfig"], "syntax": "ini.xshd" },
-    { "id": "toml",       "name": "TOML",       "extensions": [".toml", ".lock", "Cargo.lock", "poetry.lock", "uv.lock", "pdm.lock"], "syntax": "toml.xshd" },
-    { "id": "gomod",      "name": "Go module",  "extensions": [".mod", ".sum", "go.mod", "go.sum", "go.work", "go.work.sum"], "syntax": "gomod.xshd", "useSpaces": false },
-    { "id": "makefile",   "name": "Makefile",   "extensions": [".mk", ".mak", "Makefile", "makefile", "GNUmakefile"], "syntax": "makefile.xshd", "useSpaces": false },
-    { "id": "godot",      "name": "Godot",      "extensions": [".tscn", ".tres", ".godot", ".import", ".escn"], "syntax": "godot.xshd", "useSpaces": false },
-    { "id": "twig",       "name": "Twig",       "extensions": [".twig", ".html.twig"],                  "syntax": "twig.xshd",       "tabSize": 2 }
+    { "id": "go",         "name": "Go",         "extensions": [".go"],                                  "syntax": "go.xshd",         "useSpaces": false, "lineComment": "//", "blockComment": ["/*", "*/"], "languageServers": [{ "command": "gopls", "rootMarkers": ["go.work", "go.mod"], "formatOnSave": true }] },
+    { "id": "pascal",     "name": "Pascal",     "extensions": [".pas", ".pp", ".dpr", ".lpr", ".inc"],  "syntax": "pascal.xshd",     "tabSize": 2, "lineComment": "//", "blockComment": ["{", "}"] },
+    { "id": "c",          "name": "C",          "extensions": [".c", ".h"],                             "syntax": "c.xshd", "lineComment": "//", "blockComment": ["/*", "*/"], "languageServers": [{ "command": "clangd", "rootMarkers": ["compile_commands.json", "CMakeLists.txt", ".clangd"] }] },
+    { "id": "cpp",        "name": "C++",        "extensions": [".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx", ".ino"], "syntax": "cpp.xshd", "lineComment": "//", "blockComment": ["/*", "*/"], "languageServers": [{ "command": "clangd", "rootMarkers": ["compile_commands.json", "CMakeLists.txt", ".clangd"] }] },
+    { "id": "csharp",     "name": "C#",         "extensions": [".cs", ".csx"],                          "syntax": "csharp.xshd", "lineComment": "//", "blockComment": ["/*", "*/"], "languageServers": [{ "command": "csharp-ls" }] },
+    { "id": "java",       "name": "Java",       "extensions": [".java", ".kt", ".kts"],                 "syntax": "java.xshd", "lineComment": "//", "blockComment": ["/*", "*/"] },
+    { "id": "javascript", "name": "JavaScript", "extensions": [".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"], "syntax": "javascript.xshd", "tabSize": 2, "lineComment": "//", "blockComment": ["/*", "*/"], "languageServers": [{ "command": "typescript-language-server", "args": ["--stdio"], "rootMarkers": ["tsconfig.json", "jsconfig.json", "package.json"] }] },
+    { "id": "css",        "name": "CSS",        "extensions": [".css", ".scss", ".less"],               "syntax": "css.xshd",        "tabSize": 2, "blockComment": ["/*", "*/"], "languageServers": [{ "command": "vscode-css-language-server", "args": ["--stdio"] }] },
+    { "id": "html",       "name": "HTML",       "extensions": [".html", ".htm", ".xhtml", ".vue"],      "syntax": "html.xshd",       "tabSize": 2, "blockComment": ["<!--", "-->"], "languageServers": [{ "command": "vscode-html-language-server", "args": ["--stdio"] }] },
+    { "id": "php",        "name": "PHP",        "extensions": [".php", ".phtml"],                       "syntax": "php.xshd", "lineComment": "//", "blockComment": ["/*", "*/"], "languageServers": [{ "command": "intelephense", "args": ["--stdio"], "rootMarkers": ["composer.json"] }] },
+    { "id": "json",       "name": "JSON",       "extensions": [".json", ".jsonc", "composer.lock", "flake.lock", "Pipfile.lock", "package.resolved", ".code-workspace"], "syntax": "json.xshd", "tabSize": 2, "languageServers": [{ "command": "vscode-json-language-server", "args": ["--stdio"] }] },
+    { "id": "xml",        "name": "XML",        "extensions": [".xml", ".xaml", ".axaml", ".csproj", ".props", ".targets", ".xshd", ".plist", ".sln"], "syntax": "xml.xshd", "tabSize": 2, "blockComment": ["<!--", "-->"] },
+    { "id": "markdown",   "name": "Markdown",   "extensions": [".md", ".markdown"],                     "syntax": "markdown.xshd",   "wordWrap": true, "blockComment": ["<!--", "-->"] },
+    { "id": "python",     "name": "Python",     "extensions": [".py", ".pyw"],                          "syntax": "python.xshd", "lineComment": "#", "languageServers": [{ "command": "pylsp", "rootMarkers": ["pyproject.toml", "setup.py", "requirements.txt"] }] },
+    { "id": "sql",        "name": "SQL",        "extensions": [".sql"],                                 "syntax": "sql.xshd", "lineComment": "--", "blockComment": ["/*", "*/"] },
+    { "id": "shell",      "name": "Shell",      "extensions": [".sh", ".bash", ".zsh"],                 "syntax": "shell.xshd",      "tabSize": 2, "lineComment": "#", "languageServers": [{ "command": "bash-language-server", "args": ["start"] }] },
+    { "id": "yaml",       "name": "YAML",       "extensions": [".yml", ".yaml", "yarn.lock", "pubspec.lock", "Podfile.lock"], "syntax": "yaml.xshd", "tabSize": 2, "lineComment": "#", "languageServers": [{ "command": "yaml-language-server", "args": ["--stdio"] }] },
+    { "id": "ini",        "name": "INI",        "extensions": [".ini", ".cfg", ".conf", ".editorconfig", ".desktop", ".properties", ".gitconfig"], "syntax": "ini.xshd", "lineComment": "#" },
+    { "id": "toml",       "name": "TOML",       "extensions": [".toml", ".lock", "Cargo.lock", "poetry.lock", "uv.lock", "pdm.lock"], "syntax": "toml.xshd", "lineComment": "#" },
+    { "id": "gomod",      "name": "Go module",  "extensions": [".mod", ".sum", "go.mod", "go.sum", "go.work", "go.work.sum"], "syntax": "gomod.xshd", "useSpaces": false, "lineComment": "//" },
+    { "id": "makefile",   "name": "Makefile",   "extensions": [".mk", ".mak", "Makefile", "makefile", "GNUmakefile"], "syntax": "makefile.xshd", "useSpaces": false, "lineComment": "#" },
+    { "id": "godot",      "name": "Godot",      "extensions": [".tscn", ".tres", ".godot", ".import", ".escn"], "syntax": "godot.xshd", "useSpaces": false, "lineComment": ";" },
+    { "id": "twig",       "name": "Twig",       "extensions": [".twig", ".html.twig"],                  "syntax": "twig.xshd",       "tabSize": 2, "blockComment": ["{#", "#}"] }
   ]
 }

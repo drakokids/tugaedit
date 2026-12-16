@@ -35,10 +35,13 @@ public sealed class TestEnvironment : IDisposable
         fileTypes.Load(Path.Combine(AppPaths.DefaultConfigDirectory, "file-types.json"), EditorConfig.TextExtensions);
 
         var vm = new MainWindowViewModel(Dialogs, new RecentFilesRepository(db), new FileHistoryRepository(db),
-            Settings, fileTypes, EditorConfig, Server);
+            Settings, fileTypes, EditorConfig, Server, new DbSecretsRepository(db), Lsp);
         await vm.Initialization;
         return vm;
     }
+
+    /// <summary>Language servers for the view model (tests give one with in-process fake servers); none by default.</summary>
+    public TugaEdit.Core.Lsp.LspManager? Lsp { get; set; }
 
     /// <summary>A second view model over the same DB, as if the app were restarted.</summary>
     public async Task<MainWindowViewModel> RestartAsync()
@@ -51,7 +54,7 @@ public sealed class TestEnvironment : IDisposable
         var fileTypes = new FileTypeRegistry();
         fileTypes.Load(Path.Combine(AppPaths.DefaultConfigDirectory, "file-types.json"), EditorConfig.TextExtensions);
         var vm = new MainWindowViewModel(Dialogs, new RecentFilesRepository(db), new FileHistoryRepository(db),
-            Settings, fileTypes, EditorConfig, Server);
+            Settings, fileTypes, EditorConfig, Server, new DbSecretsRepository(db));
         await vm.Initialization;
         return vm;
     }
@@ -97,6 +100,49 @@ public sealed class FakeDialogs : IDialogService
         FolderAsked++;
         return Task.FromResult(FolderAnswer);
     }
+
+    public bool ConfirmAnswer { get; set; } = true;
+    public List<string> Confirmations { get; } = [];
+
+    public Task<bool> ConfirmAsync(string title, string message, string? confirmText = null)
+    {
+        Confirmations.Add(message);
+        return Task.FromResult(ConfirmAnswer);
+    }
+
+    public string? TextAnswer { get; set; }
+    public Task<string?> AskTextAsync(string title, string prompt, string initial = "") => Task.FromResult(TextAnswer);
+
+    public FindInFilesViewModel? FindInFiles { get; private set; }
+    public void ShowFindInFiles(FindInFilesViewModel viewModel) => FindInFiles = viewModel;
+
+    /// <summary>Changes the run configuration as the user would, then answers Save (true) or Cancel.</summary>
+    public Func<RunConfigViewModel, bool>? RunConfigAnswer { get; set; }
+    public Task<bool> ShowRunConfigAsync(RunConfigViewModel viewModel) => Task.FromResult(RunConfigAnswer?.Invoke(viewModel) ?? false);
+
+    /// <summary>Fills in the link dialog as the user would, then answers Save (true) or Cancel.</summary>
+    public Func<LinkEditViewModel, bool>? LinkAnswer { get; set; }
+    public Task<bool> EditLinkAsync(LinkEditViewModel viewModel) => Task.FromResult(LinkAnswer?.Invoke(viewModel) ?? false);
+
+    public string? Clipboard { get; private set; }
+    public Func<DbConnectionEditViewModel, bool>? DbConnectionAnswer { get; set; }
+    public Task<bool> EditDbConnectionAsync(DbConnectionEditViewModel viewModel) => Task.FromResult(DbConnectionAnswer?.Invoke(viewModel) ?? false);
+
+    public PasswordAnswer? PasswordAnswer { get; set; }
+    public int PasswordQuestions { get; private set; }
+    public Task<PasswordAnswer?> AskPasswordAsync(string title, string prompt)
+    {
+        PasswordQuestions++;
+        return Task.FromResult(PasswordAnswer);
+    }
+
+    public Task SetClipboardTextAsync(string text) { Clipboard = text; return Task.CompletedTask; }
+
+    public List<string> Opened { get; } = [];
+    public void OpenWithSystem(string target) => Opened.Add(target);
+
+    public List<string> Messages { get; } = [];
+    public Task ShowMessageAsync(string title, string message) { Messages.Add(message); return Task.CompletedTask; }
 
     public void Attach(Window owner) { }
     public Task<string?> PickFileToOpenAsync(string title) => Task.FromResult<string?>(null);

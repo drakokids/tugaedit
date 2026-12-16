@@ -3,16 +3,122 @@
              xmlns:vm="using:TugaEdit.App.ViewModels"
              xmlns:ae="using:AvaloniaEdit"
              xmlns:l="using:TugaEdit.App.Localization"
+             xmlns:v="using:TugaEdit.App.Views"
              x:Class="TugaEdit.App.Views.EditorView"
              x:DataType="vm:EditorTabViewModel">
-  <Grid>
-    <ae:TextEditor x:Name="Editor"
-                   ShowLineNumbers="True"
-                   HorizontalScrollBarVisibility="Auto"
-                   VerticalScrollBarVisibility="Auto" />
+  <UserControl.Styles>
+    <Style Selector="Button.footer">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeTiny}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.footer">
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeTiny}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Opacity" Value="0.8" />
+    </Style>
+    <Style Selector="ToggleButton.mode">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="ToggleButton.mode:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListAccentLowBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.mode PathIcon">
+      <Setter Property="Width" Value="13" />
+      <Setter Property="Height" Value="13" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid x:Name="LayoutGrid" RowDefinitions="Auto,Auto,*,Auto">
+    <!-- View modes (only for files with a GUI and/or a preview) -->
+    <Border x:Name="ModeBar" Grid.Row="0" IsVisible="{Binding HasViewModes}" Padding="6,2" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
+        <ToggleButton x:Name="ModeTextButton" Classes="mode" IsChecked="{Binding IsModeText, Mode=OneWay}"
+                      Command="{Binding SetViewModeCommand}" CommandParameter="Text" ToolTip.Tip="{l:T Mode_Text}">
+          <PathIcon Data="M14,17H7V15H14M17,13H7V11H17M17,9H7V7H17M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z" />
+        </ToggleButton>
+        <ToggleButton x:Name="ModeGuiButton" Classes="mode" IsChecked="{Binding IsModeGui, Mode=OneWay}" IsVisible="{Binding SupportsGui}"
+                      Command="{Binding SetViewModeCommand}" CommandParameter="Gui" ToolTip.Tip="{l:T Mode_Gui}">
+          <PathIcon Data="M3,3H9V7H3V3M15,10H21V14H15V10M15,17H21V21H15V17M13,13H7V18H13V20H7L5,20V9H7V11H13V13Z" />
+        </ToggleButton>
+        <ToggleButton x:Name="ModePreviewButton" Classes="mode" IsChecked="{Binding IsModePreview, Mode=OneWay}" IsVisible="{Binding SupportsPreview}"
+                      Command="{Binding SetViewModeCommand}" CommandParameter="Preview" ToolTip.Tip="{l:T Mode_Preview}">
+          <PathIcon Data="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z" />
+        </ToggleButton>
+        <ToggleButton x:Name="ModeTextPreviewButton" Classes="mode" IsChecked="{Binding IsModeTextPreview, Mode=OneWay}" IsVisible="{Binding SupportsPreview}"
+                      Command="{Binding SetViewModeCommand}" CommandParameter="TextPreview" ToolTip.Tip="{l:T Mode_TextPreview}">
+          <PathIcon Data="M3,3H11V21H3V3M5,7V9H9V7H5M5,11V13H9V11H5M5,15V17H9V15H5M13,3H21V21H13V3M17,9A3,3 0 0,0 14,12A3,3 0 0,0 17,15A3,3 0 0,0 20,12A3,3 0 0,0 17,9Z" />
+        </ToggleButton>
+        <ToggleButton x:Name="ModeGuiPreviewButton" Classes="mode" IsChecked="{Binding IsModeGuiPreview, Mode=OneWay}" IsVisible="{Binding SupportsGuiPreview}"
+                      Command="{Binding SetViewModeCommand}" CommandParameter="GuiPreview" ToolTip.Tip="{l:T Mode_GuiPreview}">
+          <PathIcon Data="M3,3H11V21H3V3M5,5V8H8V5H5M6,10V18H9V16H7V12H9V10H6M13,3H21V21H13V3M17,9A3,3 0 0,0 14,12A3,3 0 0,0 17,15A3,3 0 0,0 20,12A3,3 0 0,0 17,9Z" />
+        </ToggleButton>
+      </StackPanel>
+    </Border>
+    <!-- Compare view (git): what the left side is, number of changes, navigation, blocks into the commit -->
+    <Border x:Name="DiffBar" Grid.Row="1" IsVisible="{Binding IsDiffMode}" Padding="8,3" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+            Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Classes="footer" FontWeight="SemiBold" Text="{Binding DiffBaseLabel}" Foreground="#D73A49" />
+          <TextBlock Classes="footer" Text="↔" />
+          <TextBlock Classes="footer" FontWeight="SemiBold" Text="{Binding Title}" Foreground="#2EA043" />
+          <TextBlock x:Name="DiffSummaryText" Classes="footer" Text="{Binding DiffSummary}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+          <Button x:Name="PrevChangeButton" Classes="footer" Content="▲" ToolTip.Tip="{l:T Diff_Previous}" Click="OnPrevChangeClick" />
+          <Button x:Name="NextChangeButton" Classes="footer" Content="▼" ToolTip.Tip="{l:T Diff_Next}" Click="OnNextChangeClick" />
+          <Button x:Name="StageBlockButton" Classes="footer" Content="{l:T Diff_Include}" ToolTip.Tip="{l:T Diff_IncludeTip}"
+                  IsVisible="{Binding CanStageBlocks}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).StageBlockCommand}" CommandParameter="{Binding}" />
+          <Button Classes="footer" Content="{l:T Diff_Exclude}" ToolTip.Tip="{l:T Diff_ExcludeTip}"
+                  IsVisible="{Binding CanStageBlocks}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UnstageBlockCommand}" CommandParameter="{Binding}" />
+          <Button Classes="footer" Content="✕" ToolTip.Tip="{l:T Diff_Close}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseDiffCommand}" CommandParameter="{Binding}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid x:Name="EditorsGrid" Grid.Row="2" ColumnDefinitions="0,0,*" IsVisible="{Binding ShowsText}">
+      <!-- Left side of the compare view: the old version, read-only -->
+      <ae:TextEditor x:Name="BaseEditor" Grid.Column="0" IsReadOnly="True" ShowLineNumbers="True"
+                     HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden" IsVisible="False" />
+      <GridSplitter x:Name="DiffSplitter" Grid.Column="1" ResizeDirection="Columns" IsVisible="False" />
+      <ae:TextEditor x:Name="Editor" Grid.Column="2"
+                     ShowLineNumbers="True"
+                     HorizontalScrollBarVisibility="Auto"
+                     VerticalScrollBarVisibility="Auto">
+        <ae:TextEditor.ContextMenu>
+          <ContextMenu x:Name="EditorMenu" Opening="OnEditorMenuOpening">
+            <MenuItem x:Name="MenuGoToDefinition" Header="{l:T Code_GoToDefinition}" InputGesture="F12" />
+            <MenuItem x:Name="MenuFindReferences" Header="{l:T Code_FindReferences}" InputGesture="Shift+F12" />
+            <MenuItem x:Name="MenuQuickFix" Header="{l:T Code_QuickFix}" />
+            <MenuItem x:Name="MenuFormat" Header="{l:T Code_FormatDocument}" InputGesture="Shift+Alt+F" />
+            <Separator x:Name="MenuCodeSeparator" />
+            <MenuItem Header="{l:T Edit_Cut}" Click="OnEditorMenuClick" Tag="Cut" />
+            <MenuItem Header="{l:T Edit_Copy}" Click="OnEditorMenuClick" Tag="Copy" />
+            <MenuItem Header="{l:T Edit_Paste}" Click="OnEditorMenuClick" Tag="Paste" />
+            <Separator />
+            <MenuItem Header="{l:T Edit_ToggleComment}" Click="OnEditorMenuClick" Tag="ToggleComment" />
+          </ContextMenu>
+        </ae:TextEditor.ContextMenu>
+      </ae:TextEditor>
+    </Grid>
+
+    <!-- GUI mode: the tree over the same document -->
+    <v:TreeEditorView x:Name="TreeEditor" Grid.Row="2" DataContext="{Binding Tree}"
+                      IsVisible="{Binding $parent[UserControl].((vm:EditorTabViewModel)DataContext).ShowsGui}" />
 
     <!-- Preview tab: read-only until "Edit" is pressed. -->
-    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,24,0"
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="0,8,24,0"
                 HorizontalAlignment="Right" VerticalAlignment="Top"
                 IsVisible="{Binding IsPreview}">
       <Border Padding="8,3" CornerRadius="4" VerticalAlignment="Center"
@@ -23,5 +129,59 @@
               Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditPreviewCommand}"
               CommandParameter="{Binding}" />
     </StackPanel>
+
+    <!-- Footer: statistics, caret, and the file's format (click to change). -->
+    <Border x:Name="Footer" Grid.Row="3" BorderThickness="0,1,0,0" Padding="8,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+            Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+          <TextBlock x:Name="StatsText" Classes="footer" Text="{Binding StatsText}" />
+          <TextBlock x:Name="PositionText" Classes="footer" Text="{Binding PositionText}" />
+          <Border IsVisible="{Binding IsColumnMode}" CornerRadius="3" Padding="5,0" VerticalAlignment="Center"
+                  Background="{DynamicResource SystemControlHighlightAccentBrush}">
+            <TextBlock Text="{l:T Editor_ColumnMode}" FontSize="{DynamicResource UiFontSizeTiny}" Foreground="White" />
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+          <Button x:Name="IndentButton" Classes="footer" Content="{Binding IndentText}" ToolTip.Tip="{l:T Editor_IndentTip}">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="{l:T Editor_ConvertToSpaces2}" Click="OnIndentClick" Tag="s2" />
+                <MenuItem Header="{l:T Editor_ConvertToSpaces4}" Click="OnIndentClick" Tag="s4" />
+                <MenuItem Header="{l:T Editor_ConvertToSpaces8}" Click="OnIndentClick" Tag="s8" />
+                <MenuItem Header="{l:T Editor_ConvertToTabs}" Click="OnIndentClick" Tag="t" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button x:Name="EncodingButton" Classes="footer" Content="{Binding EncodingText}" ToolTip.Tip="{l:T Editor_EncodingTip}">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem x:Name="SaveWithEncodingMenu" Header="{l:T Editor_SaveWithEncoding}" />
+                <MenuItem x:Name="ReopenWithEncodingMenu" Header="{l:T Editor_ReopenWithEncoding}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button x:Name="LineEndingButton" Classes="footer" Content="{Binding LineEndingText}" ToolTip.Tip="{l:T Editor_LineEndingTip}">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="LF (Linux, macOS)" Click="OnLineEndingClick" Tag="LF" />
+                <MenuItem Header="CRLF (Windows)" Click="OnLineEndingClick" Tag="CRLF" />
+                <MenuItem Header="CR (Mac OS 9)" Click="OnLineEndingClick" Tag="CR" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <ToggleButton x:Name="ReadOnlyButton" Classes="footer" Padding="8,1" MinHeight="0" Background="Transparent"
+                        IsChecked="{Binding IsReadOnly, Mode=OneWay}" Click="OnReadOnlyClick"
+                        ToolTip.Tip="{l:T Editor_ReadOnlyTip}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <PathIcon Width="10" Height="11" Data="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z" />
+              <TextBlock Classes="footer" Text="{l:T Editor_ReadOnly}" IsVisible="{Binding IsReadOnly}" />
+            </StackPanel>
+          </ToggleButton>
+        </StackPanel>
+      </Grid>
+    </Border>
   </Grid>
 </UserControl>

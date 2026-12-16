@@ -30,6 +30,33 @@ public sealed class WebPreviewServerTests : IDisposable
     }
 
     [Fact]
+    public async Task Mermaid_diagrams_get_the_bundled_mermaid_script()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var md = Path.Combine(_site.FullName, "diagram.md");
+        await File.WriteAllTextAsync(md, "# Fluxo\n\n```mermaid\ngraph TD\n  A[Início] --> B{Ok?}\n```\n", token);
+
+        var html = await _http.GetStringAsync(_server.GetUri(md, _site.FullName, 1), token);
+        Assert.Contains("class=\"mermaid\"", html);
+        var start = html.IndexOf("class=\"mermaid\"", StringComparison.Ordinal);
+        Assert.True(start >= 0 && html.IndexOf("B{Ok?}", start, StringComparison.Ordinal) > start, html[start..Math.Min(html.Length, start + 200)]);
+        Assert.Contains(WebPreviewServer.MermaidPath, html);
+
+        // Served by the app itself (works offline), and it defines the mermaid global.
+        var uri = new Uri(_server.GetUri(md, _site.FullName, 1), WebPreviewServer.MermaidPath);
+        using var response = await _http.GetAsync(uri, token);
+        Assert.True(response.IsSuccessStatusCode);
+        var script = await response.Content.ReadAsStringAsync(token);
+        Assert.True(script.Length > 1_000_000);
+        Assert.Contains("globalThis[\"mermaid\"]", script);
+
+        // Pages without diagrams don't load it.
+        var plain = Path.Combine(_site.FullName, "plain.md");
+        await File.WriteAllTextAsync(plain, "texto", token);
+        Assert.DoesNotContain(WebPreviewServer.MermaidPath, await _http.GetStringAsync(_server.GetUri(plain, _site.FullName, 1), token));
+    }
+
+    [Fact]
     public async Task Html_and_relative_css_are_served_and_unsaved_text_wins()
     {
         Directory.CreateDirectory(Path.Combine(_site.FullName, "css"));
